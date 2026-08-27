@@ -6,4 +6,6 @@ Hackathon Hub fields to paste are in `HACKATHON.md` (`description`, `pitch_text`
 
 v1 remains load-unpacked from `dist/`. Analyze still uses `aicorgi-analyze` then `localAnalyze` (now TF-IDF ranked). Form-fill and auto-submit stay out; assist is user-confirmed only.
 
-Next: paste Hub fields, deploy `demo-dist` for `demo_url`, record the 60–90s walkthrough, capture new screenshots (overlap helper, copy bar, field highlight, install), push, re-run AI analysis.
+Pushed to `main` (7 commits this pass). Public demo: https://rohit-romley.github.io/aicorgi/
+
+Next: paste Hub `description` / `pitch_text` / `demo_url` / new screenshots, record the 60–90s LinkedIn walkthrough (`video_url`), reload unpacked `dist/` and shoot field-highlight + install, ask admin to re-analyze.
