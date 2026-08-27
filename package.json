@@ -1,0 +1,43 @@
+{
+  "name": "aicorgi",
+  "version": "1.0.0",
+  "description": "Corgi coach for LinkedIn Jobs: resume, apply, track",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && vite build --config vite.content.config.ts && cp manifest.json dist/ && cp src/content/content.css dist/ && mkdir -p dist/icons dist/media && cp -r icons/. dist/icons/ && cp src/assets/dog-bark-382732.mp3 dist/media/dog-bark.mp3",
+    "type-check": "tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run"
+  },
+  "dependencies": {
+    "@radix-ui/react-slot": "^1.0.2",
+    "@radix-ui/react-tabs": "^1.1.13",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "isomorphic-dompurify": "^2.28.0",
+    "lucide-react": "^0.263.1",
+    "marked": "^16.4.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tailwind-merge": "^1.14.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.0.0",
+    "@testing-library/react": "^14.0.0",
+    "@types/chrome": "^0.0.243",
+    "@types/node": "^24.7.1",
+    "@types/react": "^18.2.15",
+    "@types/react-dom": "^18.2.7",
+    "@vitejs/plugin-react": "^4.0.3",
+    "autoprefixer": "^10.4.14",
+    "happy-dom": "^18.0.1",
+    "postcss": "^8.4.27",
+    "tailwindcss": "^3.3.3",
+    "tailwindcss-animate": "^1.0.7",
+    "terser": "^5.44.0",
+    "typescript": "^5.0.2",
+    "vite": "^4.4.5",
+    "vitest": "^1.0.0"
+  }
+}

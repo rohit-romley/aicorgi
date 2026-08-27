@@ -1,0 +1,20 @@
+/* Central theme tokens used by content/ShadowRoot UIs (no component styling). */
+
+/* When included in a ShadowRoot, :host provides the variables to descendants. */
+:host, :root {
+  /* UI state tokens */
+  --ui-success: 160 71% 38%;        /* #10b981 */
+  --ui-error: 0 84% 60%;            /* #ef4444 */
+  --ui-warn: 38 70% 55%;            /* amber */
+
+  /* Neutral tokens */
+  --clean-white: 0 0% 100%;
+
+  /* Clean design tokens (greens) */
+  --clean-green-primary: 150 81% 32%;
+
+  /* Focus ring */
+  --coffee-interactive-focus: 37 70% 48%;
+}
+
+

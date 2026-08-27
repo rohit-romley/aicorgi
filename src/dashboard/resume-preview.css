@@ -1,0 +1,41 @@
+/* Minimal styling for in-page resume preview (sanitized HTML)
+   Keep neutral and printer-friendly; no Tailwind reliance */
+
+.resume-preview-container {
+  background: #ffffff;
+  color: #000000;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.resume-preview-container h1,
+.resume-preview-container h2,
+.resume-preview-container h3,
+.resume-preview-container h4 {
+  font-weight: 600;
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+}
+
+.resume-preview-container h1 { font-size: 1.4rem; margin-top: 0; }
+.resume-preview-container h2 { font-size: 1.2rem; border-bottom: 1px solid #333; padding-bottom: 0.25em; }
+.resume-preview-container h3 { font-size: 1.05rem; }
+.resume-preview-container h4 { font-size: 1rem; }
+
+.resume-preview-container p { margin-bottom: 0.5em; }
+
+.resume-preview-container ul,
+.resume-preview-container ol {
+  margin: 0.25em 0 0.75em 1.25em;
+  padding-left: 1em;
+}
+
+.resume-preview-container ul { list-style: disc; }
+.resume-preview-container ol { list-style: decimal; }
+.resume-preview-container li { margin-bottom: 0.25em; }
+
+.resume-preview-container strong { font-weight: 600; }
+.resume-preview-container em { font-style: italic; }
+
+

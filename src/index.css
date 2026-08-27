@@ -1,0 +1,740 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom scrollbar styles for better UX */
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--border));
+  border-radius: 3px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--foreground) / 0.3);
+}
+
+/* Custom scrollbar for Modal and Recent Activity containers */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--foreground) / 0.3);
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) hsl(var(--muted));
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3.9%;
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 96.1%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%;
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 0 0% 3.9%;
+    --radius: 0.5rem;
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    
+    /* Mockaccino Brand Variables */
+    --brand-primary: 30 54% 35%;      /* Coffee brown #8B5A2B */
+    --brand-secondary: 44 63% 85%;    /* Cream #F4E4C1 */
+    --brand-accent: 30 71% 45%;       /* Warm amber #D4840F */
+    
+    /* Mockaccino Extended Brand Colors */
+    --brand-cream-light: 44 63% 90%;      /* Light cream variant #F8F0D4 */
+    --brand-brown-light: 30 54% 50%;      /* Light brown variant */
+    --brand-amber-light: 30 71% 65%;      /* Light amber variant */
+    
+    /* Service Theme Variables - Generated from SERVICE_REGISTRY */
+    --service-resume-review-primary: hsl(38 92% 50%);
+    --service-resume-review-background: hsl(48 100% 96%);
+    --service-resume-review-text: hsl(23 83% 31%);
+    --service-resume-review-hover: hsl(32 95% 44%);
+    --service-resume-review-border: hsl(38 92% 50%);
+
+    --service-mock-interview-primary: hsl(160 84% 39%);
+    --service-mock-interview-background: hsl(138 76% 97%);
+    --service-mock-interview-text: hsl(164 86% 16%);
+    --service-mock-interview-hover: hsl(161 94% 30%);
+    --service-mock-interview-border: hsl(160 84% 39%);
+
+    --service-colleague-invite-primary: hsl(258 90% 66%);
+    --service-colleague-invite-background: hsl(270 100% 98%);
+    --service-colleague-invite-text: hsl(274 66% 32%);
+    --service-colleague-invite-hover: hsl(262 83% 58%);
+    --service-colleague-invite-border: hsl(258 90% 66%);
+
+    --service-referral-exchange-primary: hsl(217 91% 60%);
+    --service-referral-exchange-background: hsl(214 100% 97%);
+    --service-referral-exchange-text: hsl(224 64% 33%);
+    --service-referral-exchange-hover: hsl(221 83% 53%);
+    --service-referral-exchange-border: hsl(217 91% 60%);
+    
+    /* Karma Variables */
+    --karma-low: 160 71% 38%;         /* +10 karma (green) */
+    --karma-medium: 38 92% 50%;       /* +50 karma (orange) */
+    --karma-high: 262 80% 65%;        /* +100 karma (purple) */
+    
+    /* UI Variables */
+    --ui-success: 160 71% 38%;        /* #10b981 */
+    --ui-warning: 38 92% 50%;         /* #f59e0b */
+    --ui-error: 0 84% 60%;            /* #ef4444 */
+    --ui-info: 221 91% 60%;           /* #3b82f6 */
+    
+    /* Clean Design Variables (Violet/Blue/Green Aesthetic) */
+    --clean-violet-primary: 262 83% 58%;   /* #7c3aed violet-600 */
+    --clean-violet-hover: 263 70% 50%;     /* #6d28d9 violet-700 */
+    --clean-violet-bg: 253 91% 95%;        /* #ede9fe violet-100 */
+    --clean-violet-text: 262 60% 45%;      /* #553c9a violet-800 */
+    
+    --clean-blue-primary: 221 91% 60%;     /* #2563eb blue-600 */
+    --clean-blue-hover: 224 76% 48%;       /* #1d4ed8 blue-700 */
+    --clean-blue-bg: 220 100% 97%;         /* #eff6ff blue-50 */
+    --clean-blue-text: 224 64% 33%;        /* #1e3a8a blue-800 */
+    
+    --clean-green-primary: 150 81% 32%;    /* #15803d green-700 */
+    --clean-green-bg: 138 76% 97%;         /* #dcfce7 green-100 */
+    --clean-green-text: 152 70% 32%;       /* #166534 green-800 */
+    --clean-green-border: 142 76% 73%;     /* #86efac green-300 */
+    
+    --clean-gray-50: 210 20% 98%;          /* #f9fafb */
+    --clean-gray-100: 220 14% 96%;         /* #f3f4f6 */
+    --clean-gray-200: 220 13% 91%;         /* #e5e7eb */
+    --clean-gray-300: 216 12% 84%;         /* #d1d5db */
+    --clean-gray-500: 220 9% 46%;          /* #6b7280 */
+    --clean-gray-600: 215 14% 34%;         /* #4b5563 */
+    --clean-gray-700: 215 19% 35%;         /* #374151 */
+    --clean-gray-800: 217 19% 27%;         /* #1f2937 */
+    --clean-gray-900: 222 84% 5%;          /* #111827 */
+    
+    --clean-white: 0 0% 100%;              /* #ffffff */
+    
+    /* Admin Panel Design System Variables */
+    --admin-header-from: 45 93% 47%;         /* #EAB308 yellow-500 */
+    --admin-header-to: 25 95% 53%;           /* #F97316 orange-500 */
+    --admin-bg: 210 40% 98%;                 /* #f8fafc gray-50 */
+    --admin-card-bg: 210 20% 98%;            /* #f9fafb gray-50 */
+    --admin-card-border: 220 13% 91%;        /* #e5e7eb gray-200 */
+    --admin-text-primary: 210 24% 16%;       /* #1f2937 gray-800 */
+    --admin-text-secondary: 211 13% 48%;     /* #6b7280 gray-500 */
+    --admin-text-muted: 210 11% 62%;         /* #9ca3af gray-400 */
+    --admin-green-primary: 160 84% 39%;      /* #10b981 green-500 */
+    --admin-green-hover: 160 85% 39%;        /* #059669 green-600 */
+    --admin-blue-primary: 221 83% 53%;       /* #3b82f6 blue-500 */
+    --admin-blue-hover: 221 83% 60%;         /* #2563eb blue-600 */
+    
+    /* Coffee Theme Variables - Vibrant Coffee-Inspired Palette */
+    /* Coffee gradient aliases for utilities */
+    --coffee-gradient-primary: linear-gradient(135deg, hsl(var(--coffee-brand-mocha)), hsl(var(--coffee-brand-caramel)));
+    --coffee-gradient-accent: linear-gradient(135deg, hsl(var(--coffee-brand-caramel)), hsl(var(--coffee-brand-cinnamon)));
+    --coffee-gradient-cool: linear-gradient(135deg, hsl(var(--coffee-feedback-info)), hsl(var(--coffee-feedback-success)));
+    /* Core brand colors */
+    --coffee-brand-espresso: 24 45% 22%;     /* Deep brown base */
+    --coffee-brand-mocha: 28 45% 35%;        /* Primary brown */
+    --coffee-brand-caramel: 37 70% 48%;      /* Warm accent */
+    --coffee-brand-crema: 36 60% 96%;        /* Light surface */
+    --coffee-brand-foam: 36 70% 98%;         /* Lightest surface */
+    --coffee-brand-cinnamon: 30 80% 55%;     /* Vibrant accent */
+    --coffee-brand-cacao: 15 35% 45%;        /* Rich secondary */
+    --coffee-brand-vanilla: 45 25% 85%;      /* Neutral tint */
+    /* Extended brand accents (research palette) */
+    --coffee-brand-cascara: 4 64% 47%;       /* Cascara Red */
+    --coffee-brand-leaf: 120 51% 37%;        /* Verdant Leaf */
+    --coffee-brand-wash: 199 66% 50%;        /* Cerulean Wash */
+    --coffee-brand-teal: 175 58% 42%;        /* Teal Mug */
+    --coffee-brand-copper: 29 57% 46%;       /* Copper Kettle */
+    --coffee-brand-slate: 206 17% 22%;       /* Slate Chalkboard */
+    
+    /* Surface colors */
+    --coffee-surface-primary: 36 70% 98%;    /* Main background */
+    --coffee-surface-secondary: 36 60% 96%;  /* Card backgrounds */
+    --coffee-surface-tertiary: 45 25% 92%;   /* Subtle backgrounds */
+    --coffee-surface-elevated: 0 0% 100%;    /* Raised surfaces */
+    
+    /* Text colors */
+    --coffee-text-primary: 24 25% 15%;       /* Main text */
+    --coffee-text-secondary: 24 15% 30%;     /* Secondary text */
+    --coffee-text-tertiary: 24 10% 50%;      /* Muted text */
+    --coffee-text-inverted: 36 70% 96%;      /* Text on dark backgrounds */
+    --coffee-text-accent: 37 70% 48%;        /* Accent text */
+    
+    /* Interactive states */
+    --coffee-interactive-primary: 28 45% 35%;    /* Primary buttons */
+    --coffee-interactive-secondary: 37 70% 48%;  /* Secondary buttons */
+    --coffee-interactive-hover: 30 80% 55%;      /* Hover states */
+    --coffee-interactive-active: 24 45% 22%;     /* Active states */
+    --coffee-interactive-focus: 37 70% 48%;      /* Focus rings */
+    --coffee-interactive-disabled: 24 10% 70%;   /* Disabled states */
+    
+    /* Feedback colors */
+    --coffee-feedback-success: 139 45% 36%;  /* Coffee leaf green */
+    --coffee-feedback-warning: 35 85% 50%;   /* Spiced caramel */
+    --coffee-feedback-error: 7 75% 45%;      /* Chili cacao */
+    --coffee-feedback-info: 210 65% 45%;     /* Cold brew blue */
+    
+    /* Coffee component colors */
+    --coffee-cup: 24 50% 22%;                /* Cup outline */
+    --coffee-liquid: 28 45% 35%;             /* Coffee liquid */
+    --coffee-wave: 24 45% 30%;               /* Liquid waves */
+    --coffee-steam: 32 15% 60%;              /* Steam particles */
+    --coffee-handle: 24 50% 22%;             /* Cup handle */
+    
+    /* Service colors (coffee-aligned) */
+    --coffee-service-mock-interview: 139 45% 36%;    /* Coffee leaf green */
+    --coffee-service-referral-exchange: 210 65% 45%; /* Cold brew blue */
+    --coffee-service-resume-review: 35 85% 50%;      /* Cinnamon amber */
+    --coffee-service-colleague-invite: 15 35% 45%;   /* Cacao plum */
+  }
+
+  .dark {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 0 0% 83.1%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    
+    /* Clean Design Variables - Dark Mode (if needed) */
+    --clean-violet-primary: 262 83% 58%;   /* Keep same for dark mode */
+    --clean-violet-hover: 263 70% 50%;
+    --clean-violet-bg: 262 60% 15%;        /* Darker violet for dark mode */
+    --clean-violet-text: 253 91% 85%;
+    
+    --clean-blue-primary: 221 91% 60%;
+    --clean-blue-hover: 224 76% 48%;
+    --clean-blue-bg: 224 64% 15%;          /* Darker blue for dark mode */
+    --clean-blue-text: 220 100% 85%;
+    
+    --clean-green-primary: 150 81% 40%;
+    --clean-green-bg: 152 70% 15%;         /* Darker green for dark mode */
+    --clean-green-text: 138 76% 85%;
+    --clean-green-border: 142 76% 40%;
+    
+    /* Mockaccino Brand Variables - Dark Mode */
+    --brand-primary: 30 54% 45%;      /* Lighter coffee brown for dark mode */
+    --brand-secondary: 44 45% 75%;    /* Muted cream for dark mode */
+    --brand-accent: 30 71% 55%;       /* Brighter amber for dark mode */
+    
+    /* Service Variables - Same as light mode for consistency */
+    --service-mock-interview: 221 91% 60%;    /* Blue #3b82f6 */
+    --service-referral-exchange: 221 91% 60%; /* Blue #3b82f6 */
+    --service-resume-review: 160 71% 38%;     /* Green #10b981 */
+    
+    /* Karma Variables - Same for consistency */
+    --karma-low: 160 71% 38%;         /* +10 karma (green) */
+    --karma-medium: 38 92% 50%;       /* +50 karma (orange) */
+    --karma-high: 262 80% 65%;        /* +100 karma (purple) */
+    
+    /* UI Variables - Same for consistency */
+    --ui-success: 160 71% 38%;        /* #10b981 */
+    --ui-warning: 38 92% 50%;         /* #f59e0b */
+    --ui-error: 0 84% 60%;            /* #ef4444 */
+    --ui-info: 221 91% 60%;           /* #3b82f6 */
+    
+    /* Admin Panel Design System Variables - Dark Mode */
+    --admin-header-from: 45 93% 47%;         /* Same gradient for consistency */
+    --admin-header-to: 25 95% 53%;           
+    --admin-bg: 0 0% 3.9%;                   /* Use dark background */
+    --admin-card-bg: 0 0% 14.9%;             /* Dark card background */
+    --admin-card-border: 0 0% 24.9%;         /* Lighter border for dark */
+    --admin-text-primary: 0 0% 98%;          /* Light text for dark mode */
+    --admin-text-secondary: 0 0% 63.9%;      /* Muted light text */
+    --admin-text-muted: 0 0% 45.1%;          /* More muted for dark mode */
+    --admin-green-primary: 160 84% 39%;      /* Same green */
+    --admin-green-hover: 160 85% 39%;        
+    --admin-blue-primary: 221 83% 53%;       /* Same blue */
+    --admin-blue-hover: 221 83% 60%;         
+  }
+}
+
+/* Service-specific toggle styling */
+@layer components {
+  .toggle-mock-interview:checked ~ div {
+    @apply bg-green-600;
+  }
+  .toggle-mock-interview:focus ~ div {
+    @apply ring-green-300;
+  }
+  
+  .toggle-referral-exchange:checked ~ div {
+    @apply bg-blue-600;  
+  }
+  .toggle-referral-exchange:focus ~ div {
+    @apply ring-blue-300;
+  }
+  
+  .toggle-resume-review:checked ~ div {
+    @apply bg-amber-600;
+  }
+  .toggle-resume-review:focus ~ div {
+    @apply ring-amber-300;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Notification animation for dashboard */
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/*
+  Seasonal overlay (Fall-only MVP)
+  - Neutral, non-intrusive dot pattern; does not change base background color
+  - Rendered via React portal; optional body::before fallback when class is present
+*/
+.seasonal-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 24; /* Below toasts/tooltips (50+), above content cards */
+  opacity: 0;
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(0,0,0,0.08) 1px, transparent 1px),
+    radial-gradient(circle at 75% 75%, rgba(0,0,0,0.08) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px;
+}
+
+/* Canvas variant shares the same top-layer placement */
+.seasonal-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 24;
+}
+
+.seasonal-overlay--active {
+  opacity: 0.12;
+}
+
+/* Optional stronger overlay for QA/debugging */
+.seasonal-overlay--debug {
+  opacity: 0.24;
+}
+
+/* Fallback: body pseudo-element paint when class is present */
+body.seasonal-fall-active::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 22; /* slightly under the portal overlay */
+  opacity: 0.12;
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(0,0,0,0.08) 1px, transparent 1px),
+    radial-gradient(circle at 75% 75%, rgba(0,0,0,0.08) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px;
+}
+
+/* Karma Animation Keyframes */
+@keyframes karma-bounce {
+  0% {
+    transform: scale(1) translateY(0px);
+  }
+  30% {
+    transform: scale(1.4) translateY(-8px);
+  }
+  60% {
+    transform: scale(1.1) translateY(-2px);
+  }
+  100% {
+    transform: scale(1) translateY(0px);
+  }
+}
+
+/* Karma Animation Classes */
+.karma-bounce-animation {
+  animation: karma-bounce 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  animation-fill-mode: both;
+  color: #10b981; /* Make the number green during animation */
+  font-weight: 600; /* Make it bolder during animation */
+}
+
+/* Level Badge Pulse Animation Keyframes */
+@keyframes level-badge-pulse {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Level Badge Pulse Animation Classes */
+.level-badge-pulse {
+  animation: level-badge-pulse 2s ease-in-out infinite;
+}
+
+/* Request Badge Pulse Animation Keyframes */
+@keyframes badge-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* Request Badge Pulse Animation Classes */
+.animate-badge-pulse {
+  animation: badge-pulse 2s ease-in-out infinite;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .animate-badge-pulse {
+    animation: none;
+  }
+}
+
+/* Daily Chest Sparkle Animation Keyframes */
+@keyframes chest-sparkle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    opacity: 0.8;
+    transform: scale(1.1) rotate(5deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05) rotate(-3deg);
+  }
+  75% {
+    opacity: 0.9;
+    transform: scale(1.08) rotate(2deg);
+  }
+}
+
+/* Daily Chest Sparkle Animation Classes */
+.chest-sparkle {
+  animation: chest-sparkle 3s ease-in-out infinite;
+}
+
+/* Daily Reward Badge Animations */
+@keyframes daily-reward-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+@keyframes daily-reward-wiggle {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  15% {
+    transform: rotate(-12deg) scale(1.1);
+  }
+  30% {
+    transform: rotate(10deg) scale(1.1);
+  }
+  45% {
+    transform: rotate(-8deg) scale(1.05);
+  }
+  60% {
+    transform: rotate(6deg) scale(1.05);
+  }
+  75% {
+    transform: rotate(-3deg) scale(1);
+  }
+}
+
+@keyframes daily-reward-dot-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.8;
+  }
+}
+
+.daily-reward-badge {
+  animation: daily-reward-wiggle 2s ease-in-out infinite;
+  animation-delay: 0.5s;
+}
+
+.daily-reward-ping {
+  background: linear-gradient(135deg, hsl(37 70% 48%), hsl(30 80% 55%));
+  animation: daily-reward-ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.daily-reward-dot {
+  animation: daily-reward-dot-pulse 1s ease-in-out infinite;
+}
+
+.daily-reward-badge:hover {
+  animation: none;
+  transform: scale(1.1);
+}
+
+.daily-reward-badge:hover .daily-reward-ping {
+  animation: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daily-reward-badge,
+  .daily-reward-ping,
+  .daily-reward-dot {
+    animation: none !important;
+  }
+}
+
+/* Give Karma Button Hover Glow Effects */
+.give-karma-glow {
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.give-karma-glow:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px hsl(var(--coffee-brand-cascara) / 0.35);
+  background: var(--coffee-gradient-accent, linear-gradient(135deg, hsl(var(--coffee-brand-caramel)) 0%, hsl(var(--coffee-brand-cinnamon)) 100%));
+}
+
+.give-karma-glow:hover::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: var(--coffee-gradient-accent, linear-gradient(135deg, hsl(var(--coffee-brand-caramel)), hsl(var(--coffee-brand-cinnamon))));
+  z-index: -1;
+  opacity: 0.3;
+  filter: blur(4px);
+}
+
+/* Profile Initials Wink Animation Keyframes */
+@keyframes initials-wink {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  15% {
+    transform: scale(1.1) rotate(2deg);
+  }
+  30% {
+    transform: scale(1.05) rotate(-1deg);
+  }
+  50% {
+    transform: scale(1.08) rotate(1deg);
+  }
+  65% {
+    transform: scale(1.03) rotate(0deg);
+  }
+  80% {
+    transform: scale(1.05) rotate(-0.5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Profile Initials Wink Animation Classes */
+.profile-initials-wink:hover {
+  animation: initials-wink 0.6s ease-in-out;
+  cursor: pointer;
+}
+
+/* Bean pop animation for coffee bean progress */
+@keyframes bean-pop {
+  0% { transform: scale(.6) rotate(-8deg); opacity: .6; }
+  60% { transform: scale(1.15) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* Bone pop animation for dog bone probability indicator */
+@keyframes bone-pop {
+  0% { transform: scale(.7) rotate(-6deg); opacity: .6; }
+  70% { transform: scale(1.15) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* Subtle jelly hover used by avatar toolbar circles */
+@keyframes jelly {
+  0%, 100% { transform: scale(1, 1); }
+  25% { transform: scale(0.9, 1.1); }
+  50% { transform: scale(1.1, 0.9); }
+  75% { transform: scale(0.95, 1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bone-pop { animation: none !important; }
+}
+
+/* Bone tint filters for probability states */
+.bone--low { filter: grayscale(1) opacity(0.9) !important; }
+.bone--med { filter: sepia(1) saturate(1600%) hue-rotate(185deg) brightness(0.95) !important; }
+.bone--high { filter: sepia(1) saturate(1500%) hue-rotate(95deg) brightness(0.95) !important; }
+
+/* Slot-reel micro animation for ActionableDailySuggestion */
+@keyframes slot-reel-y {
+  0% { transform: translateY(0); filter: blur(0); }
+  50% { filter: blur(1px); }
+  100% { transform: translateY(var(--reel-distance, -56px)); filter: blur(0); }
+}
+.slot-reel { overflow: hidden; height: 56px; }
+.slot-reel__inner { display: grid; grid-auto-rows: 56px; will-change: transform; }
+.slot-reel__inner--anim { animation: slot-reel-y 600ms cubic-bezier(.25,.8,.25,1) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .slot-reel__inner--anim { animation: none !important; }
+}
+
+/* ========================================
+   Onboarding Tour Animations
+   ======================================== */
+
+/* Wagging tail animation for dog illustrations */
+@keyframes wag {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+}
+
+.animate-wag {
+  animation: wag 0.3s ease-in-out infinite;
+  transform-origin: left center;
+}
+
+/* Gentle bounce for cat illustration */
+@keyframes gentle-bounce {
+  0%, 100% { transform: translateY(0) rotate(-12deg); }
+  50% { transform: translateY(-4px) rotate(-12deg); }
+}
+
+/* Paw print fade in animation */
+@keyframes paw-fade-in {
+  0% { opacity: 0; transform: scale(0.5); }
+  100% { opacity: 0.4; transform: scale(1); }
+}
+
+/* Tooltip entrance animation */
+@keyframes tooltip-enter {
+  0% { 
+    opacity: 0; 
+    transform: scale(0.9) translateY(10px); 
+  }
+  100% { 
+    opacity: 1; 
+    transform: scale(1) translateY(0); 
+  }
+}
+
+/* Spotlight pulse effect */
+@keyframes spotlight-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.3); }
+  50% { box-shadow: 0 0 0 8px rgba(217, 119, 6, 0.1); }
+}
+
+/* Onboarding tour custom styles */
+.react-joyride__tooltip {
+  animation: tooltip-enter 0.3s ease-out forwards;
+}
+
+/* Sketchy border effect for tour tooltips */
+.sketchy-border {
+  position: relative;
+  border: 2px dashed currentColor;
+  border-radius: 8px;
+}
+
+.sketchy-border::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 1px dashed currentColor;
+  border-radius: 12px;
+  opacity: 0.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-wag { animation: none !important; }
+  .react-joyride__tooltip { animation: none !important; }
+}

@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "AICorgi",
+  "version": "1.0.0",
+  "description": "Corgi coach for LinkedIn Jobs: paste a resume, apply, and track applications.",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "tabs",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://www.linkedin.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AICorgi",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.linkedin.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_end"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' https://reqlpodxfxasuqqneqgm.supabase.co https://*.linkedin.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.linkedin.com https://media.licdn.com; font-src 'self'; media-src 'self' blob:;"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/*", "media/*", "icons/*"],
+      "matches": ["https://www.linkedin.com/*"]
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
