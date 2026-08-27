@@ -1,0 +1,15 @@
+.env
+.env.local
+.env.development
+.env.production
+dist/
+demo-dist/
+build/
+node_modules/
+coverage/
+.DS_Store
+.vscode/
+.idea/
+*.crx
+*.zip
+npm-debug.log*
