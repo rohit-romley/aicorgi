@@ -61,8 +61,8 @@ function isDebug(): boolean {
   try {
     // localStorage gate or global flag
     // eslint-disable-next-line no-restricted-globals
-    return (typeof localStorage !== 'undefined' && localStorage.getItem('mockaccino_debug') === '1')
-      || (typeof window !== 'undefined' && (window as any).__mockaccinoDebug === true)
+    return (typeof localStorage !== 'undefined' && localStorage.getItem('aicorgi_debug') === '1')
+      || (typeof window !== 'undefined' && (window as any).__aicorgiDebug === true)
   } catch { return false }
 }
 

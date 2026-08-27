@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, ArrowLeft, Briefcase, Calendar, Download, Eye, FileText, Loader2, Search, Sparkles } from 'lucide-react'
+import { GlassChip } from '@/components/GlassChip'
+import { matchScoreTone } from '@/lib/ember-tone'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -137,7 +139,9 @@ export function TailoredTab({
             </div>
           ) : filteredJobs.length === 0 ? (
             <div className="text-center py-12 text-coffee-text-secondary">
-              No tailored resumes yet. Tailor a job with Corgi on LinkedIn.
+              <GlassChip className="mx-auto mb-3">Ready</GlassChip>
+              <p className="font-medium text-coffee-text-primary">No tailored resumes yet</p>
+              <p className="text-sm mt-1">Tailor a job with Corgi on LinkedIn.</p>
             </div>
           ) : (
             <div className="grid gap-3">
@@ -154,11 +158,11 @@ export function TailoredTab({
                       title: job.title || undefined,
                       company: job.company || undefined,
                     })}
-                    className="w-full text-left p-4 rounded-lg border border-coffee-surface-tertiary bg-coffee-surface-secondary/50 hover:bg-coffee-surface-secondary"
+                    className="w-full text-left p-4 rounded-2xl bg-coffee-surface-secondary/50 hover:bg-coffee-surface-secondary shadow-[0_0_0_1px_hsl(var(--coffee-ember)/0.18)] hover:shadow-[0_0_0_1px_hsl(var(--coffee-ember)/0.35),0_0_18px_hsl(var(--coffee-ember)/0.14)] transition-shadow"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3 min-w-0">
-                        <div className="p-2 rounded-lg bg-coffee-brand-crema">
+                        <div className="ember-icon-tile p-2">
                           <Briefcase className="h-4 w-4 text-coffee-brand-mocha" />
                         </div>
                         <div className="min-w-0">
@@ -173,10 +177,10 @@ export function TailoredTab({
                             {new Date(job.applied_at).toLocaleDateString()}
                           </span>
                         ) : null}
-                        <span className="inline-flex items-center gap-1 text-green-700 bg-green-100 px-2 py-1 rounded-full">
+                        <GlassChip tone="leaf">
                           <Sparkles className="h-3 w-3" />
                           View
-                        </span>
+                        </GlassChip>
                       </div>
                     </div>
                   </button>
@@ -222,6 +226,13 @@ export function TailoredTab({
   }
 
   const gaps = Array.isArray(metadata.skillsGaps) ? metadata.skillsGaps as string[] : []
+  const rawScore = metadata.matchScore
+  const matchScore = typeof rawScore === 'number'
+    ? rawScore
+    : typeof rawScore === 'string'
+      ? Number(rawScore)
+      : Number.NaN
+  const hasScore = Number.isFinite(matchScore)
 
   return (
     <Card>
@@ -232,11 +243,22 @@ export function TailoredTab({
               <ArrowLeft className="h-4 w-4 mr-1" />
               Back
             </Button>
-            <CardTitle className="text-xl">
-              {selectedJob.title && selectedJob.company
-                ? `${selectedJob.title} at ${selectedJob.company}`
-                : 'Tailored Resume'}
-            </CardTitle>
+            <div>
+              <CardTitle className="text-xl">
+                {selectedJob.title && selectedJob.company
+                  ? `${selectedJob.title} at ${selectedJob.company}`
+                  : 'Tailored Resume'}
+              </CardTitle>
+              <div className="flex flex-wrap gap-2 mt-2">
+                <GlassChip tone="leaf">Tailored</GlassChip>
+                {hasScore ? (
+                  <GlassChip tone={matchScoreTone(matchScore)}>
+                    {Math.round(matchScore)}% match
+                  </GlassChip>
+                ) : null}
+                {isStale ? <GlassChip tone="cascara">Stale</GlassChip> : null}
+              </div>
+            </div>
           </div>
           <div className="flex gap-2">
             <Button size="sm" variant={viewMode === 'preview' ? 'default' : 'outline'} onClick={() => setViewMode('preview')}>
@@ -259,7 +281,8 @@ export function TailoredTab({
             </AlertDescription>
           </Alert>
         ) : null}
-        <div className="flex gap-2 mb-4 pb-4 border-b border-coffee-surface-tertiary">
+        <hr className="fade-rule mb-4" />
+        <div className="flex gap-2 mb-4">
           <Button
             size="sm"
             variant="outline"
@@ -277,7 +300,7 @@ export function TailoredTab({
         {viewMode === 'preview' && previewHtml ? (
           <div
             ref={previewRef}
-            className="resume-preview-container border rounded-lg p-6 bg-white"
+            className="resume-preview-container rounded-2xl p-6 bg-white shadow-[0_0_0_1px_hsl(var(--coffee-ember)/0.22),0_0_28px_hsl(var(--coffee-ember)/0.10)]"
             style={{ minHeight: '600px' }}
             dangerouslySetInnerHTML={{ __html: previewHtml }}
           />
@@ -289,7 +312,7 @@ export function TailoredTab({
           />
         )}
         {gaps.length > 0 ? (
-          <details className="mt-4 border-t border-coffee-surface-tertiary pt-4">
+          <details className="mt-4 pt-4">
             <summary className="cursor-pointer font-medium text-sm text-coffee-text-secondary">
               Key gaps ({gaps.length})
             </summary>

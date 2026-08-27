@@ -53,7 +53,7 @@ export function createHearBackIndicator(
     ? Math.max(0, Math.min(totalBones, Math.round((safeSteps / Math.max(1, totalStepsIn)) * totalBones)))
     : Math.max(0, Math.min(totalBones, Math.round((level / 3) * totalBones)))
 
-  try { console.log('Mockaccino bone:indicator', { levelIn, stepsDoneIn, totalStepsIn, totalBones, filledCount, label }) } catch {}
+  try { console.log('AICorgi bone:indicator', { levelIn, stepsDoneIn, totalStepsIn, totalBones, filledCount, label }) } catch {}
 
   bar.setAttribute('aria-valuenow', String(filledCount))
 

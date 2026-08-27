@@ -1,21 +1,20 @@
 # AICorgi Design
 
 Date: 2026-08-26  
-Source: `/Users/rohitromley/Projects/mockaccino-chrome-main`  
-Approach: new slim Chrome extension; port Corgi + jobs coach only
+Approach: slim Chrome extension with Corgi + jobs coach
 
 ## Problem
 
-Mockaccino is a full LinkedIn networking product. AICorgi keeps only the Corgi jobs coach: accept a resume, walk the LinkedIn apply flow, and remember jobs the user marked as applied.
+Job seekers want help tailoring a resume and remembering what they applied to on LinkedIn, without creating an account.
 
 ## Product (v1)
 
 Chrome Manifest V3 extension. No product login.
 
-On LinkedIn Jobs the Corgi runs the full Mockaccino coach:
+On LinkedIn Jobs the Corgi runs the coach:
 
 1. Consent
-2. Tailor resume (Gemini via existing `gemini-analyze`)
+2. Tailor resume (Gemini via `aicorgi-analyze`, with a local keyword fallback)
 3. Apply (highlight LinkedIn Apply; user submits; user confirms “I’ve applied”)
 4. Strategy
 5. Prioritize
@@ -41,7 +40,7 @@ All user data is `chrome.storage.local`. No user id.
 |---|---|
 | `resume_raw_text_v2` | Base resume (plain text) |
 | `resume_tailor_text_v1` | Coach compatibility buffer |
-| `jobs_coach:li_job:{id}` | `JobCoachRecord` (same shape as Mockaccino) |
+| `jobs_coach:li_job:{id}` | `JobCoachRecord` |
 | `aicorgi_tailored_v1` | Map of jobKey → tailored content/metadata/status |
 | `dog_state_v1` | Corgi visibility / per-job UI state |
 
@@ -53,13 +52,13 @@ Export JSON (`version: 1`): `exportedAt`, `resumeRawText`, `jobs`, `tailored`. I
 
 ## Tailor / Gemini
 
-Same as Mockaccino: background `ANALYZE_TAILOR_GEMINI` POSTs to `{VITE_SUPABASE_URL}/functions/v1/gemini-analyze` with the anon key. `GEMINI_API_KEY` stays in that function’s secrets. Never ship the Gemini key in the extension.
+Background `ANALYZE_TAILOR_GEMINI` POSTs to `{VITE_SUPABASE_URL}/functions/v1/aicorgi-analyze` with the anon key. `GEMINI_API_KEY` stays in that function’s secrets. Never ship the Gemini key in the extension.
 
-Rate limit and in-memory analysis cache are ported.
+Rate limit and in-memory analysis cache live in the background worker. If the function is down, Analyze uses a local keyword tailor.
 
 If analyze fails, the Corgi shows an error and the user can retry or still apply.
 
-## Persistence adapters (replace Supabase user APIs)
+## Persistence adapters
 
 | Message | Behavior |
 |---|---|
@@ -68,17 +67,9 @@ If analyze fails, the Corgi shows an error and the user can retry or still apply
 | `OPEN_DASHBOARD_RESUME_TAB` | Open `jobs.html?tab=resume` |
 | `OPEN_JOBS_APPLICATIONS_TAB` | Open `jobs.html?tab=applications` |
 | `DOG_ANALYTICS_EVENT` / `FLUSH` | No-op success (no cloud analytics) |
-| `ANALYZE_TAILOR_GEMINI` | Existing proxy + rate limit |
+| `ANALYZE_TAILOR_GEMINI` | `aicorgi-analyze` + rate limit + local fallback |
 
 Job keys are normalized (`123`, `li_job:123`, `jobs_coach:li_job:123`).
-
-## Port vs new
-
-**Port (behavior-preserving):** `jobs-coach`, `jobs-dog`, `company-dog`, dog personality, LinkedIn extraction, freshness, bone probability, Gemini rate limit, resume preview/PDF print, coffee theme tokens used by those UIs.
-
-**New:** package/manifest/vite, background worker, content boot/router, local job store, Jobs page (3 tabs + backup), popup, dog-analytics stub, slim `utils`.
-
-**Leave out:** auth, karma, members, requests, portfolio, cafe, Discover, news, resources, admin, profile bubbles, handshake, eggs.
 
 ## Errors
 

@@ -44,7 +44,7 @@ class GeminiRateLimiter {
         this.dailyUsage = result[this.storageKey] as DailyUsage
       }
     } catch (error) {
-      console.warn('mockaccino:gemini:rate-limit:load-error', error)
+      console.warn('aicorgi:gemini:rate-limit:load-error', error)
     }
   }
 
@@ -53,7 +53,7 @@ class GeminiRateLimiter {
     try {
       await chrome.storage.local.set({ [this.storageKey]: this.dailyUsage })
     } catch (error) {
-      console.warn('mockaccino:gemini:rate-limit:save-error', error)
+      console.warn('aicorgi:gemini:rate-limit:save-error', error)
     }
   }
 

@@ -83,6 +83,7 @@ module.exports = {
 				teal: 'hsl(var(--coffee-brand-teal))',
 				copper: 'hsl(var(--coffee-brand-copper))',
 				slate: 'hsl(var(--coffee-brand-slate))',
+				ember: 'hsl(var(--coffee-ember))',
   				// Surface colors
   				surface: {
   					primary: 'hsl(var(--coffee-surface-primary))',

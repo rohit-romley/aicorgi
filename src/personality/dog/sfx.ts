@@ -1,15 +1,12 @@
 import {
   COMPANY_DOG_HOST_ID,
   JOBS_DOG_HOST_ID,
-  LEGACY_COMPANY_DOG_HOST_ID,
-  LEGACY_JOBS_DOG_HOST_ID,
 } from '@/lib/dog-hosts'
 
 function findCorgiElement(): HTMLElement | null {
   try {
     // Jobs dog host
     const jobsHost = document.getElementById(JOBS_DOG_HOST_ID)
-      || document.getElementById(LEGACY_JOBS_DOG_HOST_ID)
     if (jobsHost && (jobsHost as any).shadowRoot) {
       const sr = (jobsHost as any).shadowRoot as ShadowRoot
       const el = sr.querySelector('.corgi') as HTMLElement | null
@@ -19,7 +16,6 @@ function findCorgiElement(): HTMLElement | null {
   try {
     // Company dog host
     const companyHost = document.getElementById(COMPANY_DOG_HOST_ID)
-      || document.getElementById(LEGACY_COMPANY_DOG_HOST_ID)
     if (companyHost && (companyHost as any).shadowRoot) {
       const sr = (companyHost as any).shadowRoot as ShadowRoot
       const el = sr.querySelector('.corgi') as HTMLElement | null

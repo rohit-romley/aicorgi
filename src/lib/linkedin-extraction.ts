@@ -1169,7 +1169,7 @@ function elementTextWithBreaks(el: HTMLElement): string {
       brs.push(node)
     }
     if (node.tagName === 'LI') {
-      node.classList.add('__mockaccino-li')
+      node.classList.add('__aicorgi-li')
     }
   }
   brs.forEach(br => br.replaceWith('\n'))
@@ -1211,7 +1211,7 @@ export function extractLinkedInJobDescription(doc: Document = document): JobDesc
   try {
     const container = doc.querySelector('article.jobs-description__container, div.jobs-description__content, div.jobs-box__html-content, #job-details') as HTMLElement | null
     if (!container) {
-      logger.info('mockaccino:jd:extraction:missing')
+      logger.info('aicorgi:jd:extraction:missing')
       return null
     }
     const detail = container.closest('.jobs-description__container') ?? container
@@ -1229,10 +1229,10 @@ export function extractLinkedInJobDescription(doc: Document = document): JobDesc
       truncated: showMore || normalized.length < 200,
       updatedAt: Date.now()
     }
-    logger.info('mockaccino:jd:extraction:ok', { length: normalized.length, truncated: payload.truncated })
+    logger.info('aicorgi:jd:extraction:ok', { length: normalized.length, truncated: payload.truncated })
     return payload
   } catch (error) {
-    logger.warn('mockaccino:jd:extraction:error', error)
+    logger.warn('aicorgi:jd:extraction:error', error)
     return null
   }
 }

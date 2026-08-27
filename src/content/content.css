@@ -7,11 +7,12 @@
   --ui-warn: 38 70% 55%;
   --clean-white: 0 0% 100%;
   --clean-green-primary: 150 81% 32%;
+  --coffee-ember: 24 68% 57%;
   --coffee-interactive-focus: 37 70% 48%;
 }
 
 /* Styles for LinkedIn content injection */
-.mockaccino-bubble {
+.aicorgi-bubble {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
@@ -28,7 +29,7 @@
 }
 
 /* Dedicated row under Contact info on profile pages */
-.mockaccino-profile-row {
+.aicorgi-profile-row {
   display: flex !important;
   align-items: center;
   flex-wrap: wrap;
@@ -38,40 +39,40 @@
   z-index: 1000;
 }
 
-.mockaccino-bubble:hover {
+.aicorgi-bubble:hover {
   transform: scale(1.05);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
-.mockaccino-bubble.mock-interview {
+.aicorgi-bubble.mock-interview {
   background-color: hsl(var(--coffee-service-mock-interview, 139 45% 36%));
   color: hsl(var(--coffee-text-inverted, 36 70% 96%));
 }
 
-.mockaccino-bubble.referral-exchange {
+.aicorgi-bubble.referral-exchange {
   background-color: hsl(var(--coffee-service-referral-exchange, 210 65% 45%));
   color: hsl(var(--coffee-text-inverted, 36 70% 96%));
 }
 
-.mockaccino-bubble.resume-review {
+.aicorgi-bubble.resume-review {
   background-color: hsl(var(--coffee-service-resume-review, 35 85% 50%));
   color: hsl(var(--coffee-text-inverted, 36 70% 96%));
 }
 
-.mockaccino-bubble.karma {
+.aicorgi-bubble.karma {
   background-color: hsl(var(--coffee-interactive-secondary, 37 70% 48%));
   color: hsl(var(--coffee-text-inverted, 36 70% 96%));
 }
 
 
 
-.mockaccino-karma::before {
+.aicorgi-karma::before {
   content: "⭐";
   margin-right: 2px;
 }
 
 /* Container for bubbles */
-.mockaccino-container {
+.aicorgi-container {
   display: flex !important;
   align-items: center;
   gap: 8px;
@@ -82,14 +83,14 @@
 }
 
 /* Ensure bubbles don't interfere with LinkedIn's layout */
-.mockaccino-bubble,
-.mockaccino-karma {
+.aicorgi-bubble,
+.aicorgi-karma {
   z-index: 1000 !important;
   position: relative !important;
 }
 
 /* Make karma display more visible */
-.mockaccino-karma {
+.aicorgi-karma {
   display: inline-flex !important;
   align-items: center;
   margin-left: 6px;
@@ -104,14 +105,14 @@
 }
 
 /* Karma container for karma display + give karma button */
-.mockaccino-karma-container {
+.aicorgi-karma-container {
   display: inline-flex !important;
   align-items: center;
   gap: 4px;
 }
 
 /* Give Karma button styling */
-.mockaccino-give-karma-btn {
+.aicorgi-give-karma-btn {
   display: inline-flex !important;
   align-items: center;
   padding: 2px 8px;
@@ -129,18 +130,18 @@
   position: relative;
 }
 
-.mockaccino-give-karma-btn:hover {
+.aicorgi-give-karma-btn:hover {
   background-color: hsl(var(--coffee-interactive-hover, 30 80% 55%));
   transform: scale(1.05);
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.mockaccino-give-karma-btn:active {
+.aicorgi-give-karma-btn:active {
   transform: scale(0.98);
 }
 
 /* Give Karma button glow effect for content script */
-.mockaccino-give-karma-btn.give-karma-glow:hover {
+.aicorgi-give-karma-btn.give-karma-glow:hover {
   transform: scale(1.05);
   box-shadow: 0 0 15px hsl(var(--coffee-brand-cascara, 4 64% 47%) / 0.35);
   /* Baseline gradient to ensure non-transparent hover even when tokens are missing */
@@ -149,7 +150,7 @@
   background: var(--coffee-gradient-accent, linear-gradient(135deg, hsl(37 70% 48%) 0%, hsl(30 80% 55%) 100%));
 }
 
-.mockaccino-give-karma-btn.give-karma-glow:hover::before {
+.aicorgi-give-karma-btn.give-karma-glow:hover::before {
   content: '';
   position: absolute;
   inset: -2px;
@@ -164,7 +165,7 @@
 }
 
 /* Modal styles */
-.mockaccino-karma-modal {
+.aicorgi-karma-modal {
   position: fixed !important;
   top: 0 !important;
   left: 0 !important;
@@ -178,7 +179,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
-.mockaccino-karma-modal-content {
+.aicorgi-karma-modal-content {
   background: white !important;
   border-radius: 8px !important;
   padding: 24px !important;
@@ -202,7 +203,7 @@
 }
 
 /* Enhanced notification styling */
-.mockaccino-notification {
+.aicorgi-notification {
   position: fixed !important;
   top: 20px !important;
   right: 20px !important;
@@ -215,10 +216,10 @@
   z-index: 10001 !important;
   max-width: 320px !important;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
-  animation: mockaccino-slide-in 0.3s ease-out !important;
+  animation: aicorgi-slide-in 0.3s ease-out !important;
 }
 
-@keyframes mockaccino-slide-in {
+@keyframes aicorgi-slide-in {
   from {
     transform: translateX(100%);
     opacity: 0;
@@ -247,7 +248,7 @@
    =================================== */
 
 /* Animation button container */
-.mockaccino-animation-container {
+.aicorgi-animation-container {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -256,7 +257,7 @@
 }
 
 /* Base animation button styles */
-.mockaccino-animation-btn {
+.aicorgi-animation-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -273,70 +274,70 @@
   overflow: visible;
 }
 
-.mockaccino-animation-btn:hover {
+.aicorgi-animation-btn:hover {
   transform: scale(1.1);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
-.mockaccino-animation-btn:active {
+.aicorgi-animation-btn:active {
   transform: scale(0.95);
 }
 
 /* Icon styles */
-.mockaccino-animation-icon {
+.aicorgi-animation-icon {
   width: 24px;
   height: 24px;
   pointer-events: none;
 }
 
 /* Specific button colors */
-.mockaccino-animation-btn-egg {
+.aicorgi-animation-btn-egg {
   border: 2px solid #FFE4B5;
 }
 
-.mockaccino-animation-btn-egg:hover {
+.aicorgi-animation-btn-egg:hover {
   background-color: #FFF8DC;
   border-color: #F5DEB3;
 }
 
-.mockaccino-animation-btn-bomb {
+.aicorgi-animation-btn-bomb {
   border: 2px solid #FF6B6B;
 }
 
-.mockaccino-animation-btn-bomb:hover {
+.aicorgi-animation-btn-bomb:hover {
   background-color: #FFF5F5;
   border-color: #FF4444;
 }
 
-.mockaccino-animation-btn-slap {
+.aicorgi-animation-btn-slap {
   border: 2px solid #FFD93D;
 }
 
-.mockaccino-animation-btn-slap:hover {
+.aicorgi-animation-btn-slap:hover {
   background-color: #FFFAEC;
   border-color: #FFC700;
 }
 
-.mockaccino-animation-btn-shoot {
+.aicorgi-animation-btn-shoot {
   border: 2px solid #6C63FF;
 }
 
-.mockaccino-animation-btn-shoot:hover {
+.aicorgi-animation-btn-shoot:hover {
   background-color: #F5F4FF;
   border-color: #5A52E5;
 }
 
-.mockaccino-animation-btn-dung {
+.aicorgi-animation-btn-dung {
   border: 2px solid #8B7355;
 }
 
-.mockaccino-animation-btn-dung:hover {
+.aicorgi-animation-btn-dung:hover {
   background-color: #F5F0EB;
   border-color: #6B5945;
 }
 
 /* Accessibility */
-.mockaccino-animation-btn:focus {
+.aicorgi-animation-btn:focus {
   outline: 2px solid hsl(var(--coffee-interactive-focus, 210 65% 45%));
   outline-offset: 2px;
 }
@@ -360,7 +361,7 @@
    =================================== */
 
 /* Persistent splatter element */
-.mockaccino-egg-splatter {
+.aicorgi-egg-splatter {
   position: fixed;
   pointer-events: none;
   z-index: 999997;
@@ -382,7 +383,7 @@
 
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .mockaccino-egg-splatter {
+  .aicorgi-egg-splatter {
     animation: none !important;
   }
 }
@@ -393,7 +394,7 @@
    =================================== */
 
 /* Persistent dung splatter element */
-.mockaccino-dung-splatter {
+.aicorgi-dung-splatter {
   position: fixed;
   pointer-events: none;
   z-index: 999997;
@@ -403,7 +404,7 @@
 
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .mockaccino-dung-splatter {
+  .aicorgi-dung-splatter {
     animation: none !important;
   }
 }
@@ -414,7 +415,7 @@
    =================================== */
 
 /* Profile picture shake animation */
-.mockaccino-slap-shake {
+.aicorgi-slap-shake {
   animation: slap-shake 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
   backface-visibility: hidden;
   perspective: 1000px;
@@ -454,7 +455,7 @@
 }
 
 /* Persistent handprint element */
-.mockaccino-handprint {
+.aicorgi-handprint {
   position: fixed;
   pointer-events: none;
   z-index: 999997;
@@ -464,11 +465,11 @@
 
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .mockaccino-slap-shake {
+  .aicorgi-slap-shake {
     animation: none !important;
   }
   
-  .mockaccino-handprint {
+  .aicorgi-handprint {
     animation: none !important;
   }
 }

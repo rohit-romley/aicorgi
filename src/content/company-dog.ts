@@ -7,7 +7,7 @@ import { emitBarkLines } from '@/personality/dog/bark'
 import logger from '@/lib/logger'
 import DogStateManager from '@/lib/dog-state'
 import { emitDogEvent } from '@/lib/dog-analytics'
-import { COMPANY_DOG_HOST_ID, LEGACY_COMPANY_DOG_HOST_ID, replaceDogHost } from '@/lib/dog-hosts'
+import { COMPANY_DOG_HOST_ID, replaceDogHost } from '@/lib/dog-hosts'
 
 const HOST_ID = COMPANY_DOG_HOST_ID
 let companyDogMounted = false
@@ -17,7 +17,7 @@ function dbgGroup(label: string, fn: () => void) {
 }
 
 function dlog(...args: any[]) {
-  try { if ((window as any).__mockaccinoDebug === true || localStorage.getItem('mockaccino_debug') === '1') console.log(...args) } catch {}
+  try { if ((window as any).__aicorgiDebug === true || localStorage.getItem('aicorgi_debug') === '1') console.log(...args) } catch {}
 }
 
 export function isCompanyPeoplePage(): boolean {
@@ -38,7 +38,7 @@ export function isCompanyPeoplePage(): boolean {
 export function mountCompanyDog(): void {
   try {
     if (!isCompanyPeoplePage()) return
-    logger.log('mockaccino:cdog mount:start', { href: location.href })
+    logger.log('aicorgi:cdog mount:start', { href: location.href })
     if (companyDogMounted) {
       const existing = document.getElementById(HOST_ID)
       if (existing && existing.shadowRoot) setDogScope(existing.shadowRoot)
@@ -47,7 +47,7 @@ export function mountCompanyDog(): void {
     }
 
     dbgGroup('🐶 CompanyDog: start mounting', () => {
-      const host = replaceDogHost(HOST_ID, [LEGACY_COMPANY_DOG_HOST_ID])
+      const host = replaceDogHost(HOST_ID)
       host.style.position = 'fixed'
       host.style.right = '24px'
       host.style.bottom = '64px'
@@ -60,19 +60,19 @@ export function mountCompanyDog(): void {
       const shadow = host.attachShadow({ mode: 'open' })
       setDogScope(shadow)
       dlog('Shadow attached and scope set')
-      logger.log('mockaccino:cdog mount:shadow')
+      logger.log('aicorgi:cdog mount:shadow')
 
       const tokenEl = document.createElement('style')
       tokenEl.textContent = tokensCss
       shadow.appendChild(tokenEl)
       dlog('Tokens CSS injected')
-      logger.log('mockaccino:cdog mount:tokensInjected')
+      logger.log('aicorgi:cdog mount:tokensInjected')
 
       const styleEl = document.createElement('style')
       styleEl.textContent = dogCss
       shadow.appendChild(styleEl)
       dlog('Dog CSS injected')
-      logger.log('mockaccino:cdog mount:dogCssInjected')
+      logger.log('aicorgi:cdog mount:dogCssInjected')
 
       const container = document.createElement('div')
       container.id = 'dog-container'
@@ -121,7 +121,7 @@ export function mountCompanyDog(): void {
       container.appendChild(corgi)
       shadow.appendChild(container)
       dlog('Container + corgi appended:', !!shadow.querySelector('#dog-container .corgi'))
-      logger.log('mockaccino:cdog mount:containerAppended')
+      logger.log('aicorgi:cdog mount:containerAppended')
 
       // Apply global visibility and subscribe for updates
       const setVisible = (visible: boolean) => {
@@ -136,7 +136,7 @@ export function mountCompanyDog(): void {
             const before = !container.hasAttribute('hidden')
             setVisible(!!next.global.visible)
             const after = !container.hasAttribute('hidden')
-            try { if ((window as any).__mockaccinoDebug || localStorage.getItem('mockaccino_debug') === '1') console.log('🐶 CompanyDog visibility.update', { from: before, to: after }) } catch {}
+            try { if ((window as any).__aicorgiDebug || localStorage.getItem('aicorgi_debug') === '1') console.log('🐶 CompanyDog visibility.update', { from: before, to: after }) } catch {}
           })
           // Re-associate this People page to last known job if alias missing
           const peopleKey = DogStateManager.computePeopleKey(document)
@@ -215,7 +215,7 @@ export function mountCompanyDog(): void {
         dlog('Calling dogSay neutral greeting')
         dogSay(
           { kind: 'text', text: 'On the People page. I can help you continue outreach steps.' },
-          { ariaLive: 'polite', title: 'Mockaccino Coach' }
+          { ariaLive: 'polite', title: 'AICorgi Coach' }
         )
         dlog('dogSay executed')
         ;(async () => {
@@ -223,7 +223,7 @@ export function mountCompanyDog(): void {
             const peopleKey = DogStateManager.computePeopleKey(document)
             const jobKey = await DogStateManager.getMostRecentJobKey()
             if (peopleKey && jobKey) await DogStateManager.mapPeopleToJob(peopleKey, jobKey)
-            try { console.warn('mockaccino:dog:event', { type: 'people_page_opened', jobKey }) } catch {}
+            try { console.warn('aicorgi:dog:event', { type: 'people_page_opened', jobKey }) } catch {}
             await emitDogEvent({ type: 'people_page_opened', jobKey: jobKey || undefined })
           } catch {}
         })()
@@ -231,28 +231,28 @@ export function mountCompanyDog(): void {
 
       // Prime audio on first gesture
       shadow.addEventListener('pointerdown', () => initBark(), { once: true } as any)
-      logger.log('mockaccino:cdog prime:pointerdown')
+      logger.log('aicorgi:cdog prime:pointerdown')
 
       // Click to bark + reopen last bubble when closed (no-op if already visible)
       corgi.addEventListener('click', (ev) => {
-        try { logger.log('mockaccino:cdog click:start') } catch {}
+        try { logger.log('aicorgi:cdog click:start') } catch {}
         try {
           const target = ev.target as Element
-          if (target && target.closest('.bubble')) { logger.log('mockaccino:cdog click:skip:insideBubble'); return }
+          if (target && target.closest('.bubble')) { logger.log('aicorgi:cdog click:skip:insideBubble'); return }
         } catch {}
         try {
-          logger.log('mockaccino:cdog click:bark:call')
+          logger.log('aicorgi:cdog click:bark:call')
           bark()
-          logger.log('mockaccino:cdog barkLines:emit')
+          logger.log('aicorgi:cdog barkLines:emit')
           emitBarkLines()
         } catch {}
         const visible = isBubbleVisible()
-        try { logger.log('mockaccino:cdog click:bubble', { visible }) } catch {}
+        try { logger.log('aicorgi:cdog click:bubble', { visible }) } catch {}
         if (visible) return
-        try { logger.log('mockaccino:cdog click:reopenHidden:attempt') } catch {}
+        try { logger.log('aicorgi:cdog click:reopenHidden:attempt') } catch {}
         if (reopenHiddenBubble()) return
         const reopened = showLastBubble()
-        try { logger.log('mockaccino:cdog click:showLastBubble', { reopened }) } catch {}
+        try { logger.log('aicorgi:cdog click:showLastBubble', { reopened }) } catch {}
         if (reopened) return
         // Otherwise, remain silent here; People page will get guidance via coach/neutrals
       })
@@ -261,7 +261,7 @@ export function mountCompanyDog(): void {
       dlog('Mount summary:', { hostExists: !!document.getElementById(HOST_ID), shadowOk: !!shadow, containerOk: !!shadow.querySelector('#dog-container'), zIndex: z })
     })
   } catch (e) {
-    console.warn('Mockaccino: Company dog injector error', e)
+    console.warn('AICorgi: Company dog injector error', e)
   }
 }
 

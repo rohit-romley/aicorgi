@@ -5,14 +5,14 @@ describe('replaceDogHost', () => {
   it('removes leftover hosts so a new content script can own the dog', () => {
     document.body.innerHTML = ''
     const leftover = document.createElement('div')
-    leftover.id = 'mockaccino-jobs-dog-host'
+    leftover.id = 'stale-jobs-dog-host'
     leftover.textContent = 'dead-world-dog'
     document.body.appendChild(leftover)
 
-    const host = replaceDogHost('aicorgi-jobs-dog-host', ['mockaccino-jobs-dog-host'])
+    const host = replaceDogHost('aicorgi-jobs-dog-host', ['stale-jobs-dog-host'])
     document.body.appendChild(host)
 
-    expect(document.getElementById('mockaccino-jobs-dog-host')).toBeNull()
+    expect(document.getElementById('stale-jobs-dog-host')).toBeNull()
     expect(document.getElementById('aicorgi-jobs-dog-host')).toBe(host)
     expect(host.textContent).toBe('')
   })

@@ -171,8 +171,7 @@ async function handleAnalyzeTailorGemini(
     }
   }
 
-  // Mockaccino's hosted function now requires a user JWT. AICorgi has no login,
-  // so a local keyword tailor keeps Analyze working if the new function is down.
+  // If aicorgi-analyze is down, a local keyword tailor keeps Analyze working.
   finish(localAnalyze(resume, jd, style))
 }
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowUpDown, Briefcase, ExternalLink, Loader2, RotateCw, Search } from 'lucide-react'
+import { GlassChip } from '@/components/GlassChip'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -48,7 +49,7 @@ export function ApplicationsTab({ onViewTailored }: ApplicationsTabProps): JSX.E
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-coffee-brand-crema">
+            <div className="ember-icon-tile p-2">
               <Briefcase className="h-5 w-5 text-coffee-brand-mocha" />
             </div>
             <div>
@@ -77,7 +78,7 @@ export function ApplicationsTab({ onViewTailored }: ApplicationsTabProps): JSX.E
         </div>
       </CardHeader>
       <CardContent>
-        <div className="rounded-lg border border-coffee-surface-tertiary overflow-hidden">
+        <div className="rounded-2xl overflow-hidden shadow-[0_0_0_1px_hsl(var(--coffee-ember)/0.16)]">
           <Table className="table-fixed">
             <TableHeader>
               <TableRow className="bg-coffee-surface-secondary hover:bg-coffee-surface-secondary">
@@ -111,9 +112,12 @@ export function ApplicationsTab({ onViewTailored }: ApplicationsTabProps): JSX.E
               ) : rows.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-12">
-                    <Briefcase className="h-12 w-12 text-coffee-text-tertiary opacity-50 mx-auto mb-2" />
-                    <p className="text-coffee-text-secondary font-medium">No applied jobs yet</p>
-                    <p className="text-sm text-coffee-text-tertiary">
+                    <div className="ember-icon-tile h-14 w-14 mx-auto mb-3">
+                      <Briefcase className="h-6 w-6 text-coffee-brand-mocha" />
+                    </div>
+                    <GlassChip className="mx-auto mb-3">Ready</GlassChip>
+                    <p className="text-coffee-text-primary font-medium">No applications yet</p>
+                    <p className="text-sm text-coffee-text-tertiary mt-1">
                       {search ? 'Try a different search term' : 'Apply on LinkedIn, then tell Corgi you applied'}
                     </p>
                   </TableCell>
@@ -130,13 +134,9 @@ export function ApplicationsTab({ onViewTailored }: ApplicationsTabProps): JSX.E
                         {row.applied_at ? new Date(row.applied_at).toLocaleDateString() : '—'}
                       </TableCell>
                       <TableCell>
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-                          row.completed_at
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-amber-100 text-amber-800'
-                        }`}>
+                        <GlassChip tone={row.completed_at ? 'leaf' : 'caramel'}>
                           {row.completed_at ? 'Completed' : 'In progress'}
-                        </span>
+                        </GlassChip>
                       </TableCell>
                       <TableCell>
                         {href ? (
@@ -157,7 +157,7 @@ export function ApplicationsTab({ onViewTailored }: ApplicationsTabProps): JSX.E
                             })}
                             className="text-coffee-feedback-success hover:underline font-medium"
                           >
-                            View
+                            <GlassChip tone="leaf">View</GlassChip>
                           </button>
                         ) : (
                           <span className="text-coffee-text-tertiary text-sm">—</span>

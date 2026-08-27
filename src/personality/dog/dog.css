@@ -61,3 +61,80 @@
 .corgi .head .bubble .bubble__body .chip.chip--mixed{background:rgba(246,173,85,.12);border-color:rgba(246,173,85,.28)}
 .corgi .head .bubble .bubble__body .chip.chip--recruit{background:rgba(59,130,246,.10);border-color:rgba(59,130,246,.25)}
 
+/* Coffee ember retint — keep cream + caramel, drop leftover purple-gray */
+.corgi .head .bubble{
+  background:hsla(36,70%,98%,.96);
+  color:hsl(var(--coffee-text-primary));
+  border-radius:18px;
+  box-shadow:
+    0 0 0 1px hsl(var(--coffee-ember) / .35),
+    0 10px 28px rgba(36,24,12,.16),
+    0 0 28px hsl(var(--coffee-ember) / .18);
+}
+.corgi .head .bubble .bubble__header{
+  background:var(--bubble-header-bg, hsl(var(--coffee-brand-crema)));
+  border-bottom:1px solid hsl(var(--coffee-ember) / .16);
+}
+.corgi .head .bubble .bubble__header .bubble__close{color:hsl(var(--coffee-text-primary))}
+.corgi .head .bubble .bubble__body::-webkit-scrollbar-thumb{background:hsl(var(--coffee-ember) / .45)}
+.corgi .head .bubble .bubble__body::-webkit-scrollbar-track{background:hsl(var(--coffee-brand-crema))}
+.corgi .head .bubble .bubble__body{scrollbar-color:hsl(var(--coffee-ember) / .45) hsl(var(--coffee-brand-crema))}
+.corgi .head .bubble .bubble__body .timeline__item{
+  background:hsl(var(--coffee-surface-secondary) / .85);
+  border:1px solid hsl(var(--coffee-ember) / .18);
+}
+.corgi .head .bubble .bubble__body .timeline__marker{
+  color:hsl(var(--coffee-text-inverted));
+  background:hsl(var(--coffee-brand-mocha));
+}
+.corgi .head .bubble .bubble__body .timeline__line{background:hsl(var(--coffee-ember) / .35)}
+.corgi .head .bubble .bubble__body .timeline__summary{color:hsl(var(--coffee-text-secondary))}
+.corgi .head .bubble .bubble__body .timeline__item.status--active .timeline__marker{background:hsl(var(--coffee-ember));color:#fff}
+.corgi .head .bubble .bubble__body .timeline__item.status--done .timeline__marker{background:hsl(var(--coffee-feedback-success));color:#fff}
+.corgi .head .bubble .bubble__body .timeline__item.status--blocked .timeline__marker{background:hsl(var(--coffee-brand-cascara));color:#fff}
+.corgi .head .bubble .bubble__footer .bubble__actions button{
+  background:linear-gradient(135deg,hsl(var(--coffee-brand-mocha)),hsl(var(--coffee-ember)));
+  color:hsl(var(--coffee-text-inverted));
+}
+.dog-toggle{background:hsl(var(--coffee-brand-mocha) / .35);box-shadow:inset 0 0 0 2px hsl(var(--coffee-ember) / .45)}
+.dog-toggle:after{background:hsl(var(--coffee-brand-mocha));color:#fff}
+.dog-toggle:before{background:hsl(var(--coffee-ember))}
+.dog-toggle[aria-checked=true]{background:hsl(var(--coffee-brand-mocha) / .55)}
+.corgi .head .bubble .bubble__body .chip{
+  border:1px solid hsl(var(--coffee-ember) / .28);
+  background:hsl(var(--coffee-brand-crema));
+  color:hsl(var(--coffee-text-secondary));
+}
+.corgi .head .bubble .bubble__body .chip.chip--size{background:hsl(var(--coffee-ember) / .12);border-color:hsl(var(--coffee-ember) / .32);color:hsl(var(--coffee-brand-copper))}
+.corgi .head .bubble .bubble__body .chip.chip--exec{background:hsl(var(--coffee-feedback-success) / .12);border-color:hsl(var(--coffee-feedback-success) / .32)}
+.corgi .head .bubble .bubble__body .chip.chip--mixed{background:hsl(var(--coffee-feedback-warning) / .12);border-color:hsl(var(--coffee-feedback-warning) / .32)}
+.corgi .head .bubble .bubble__body .chip.chip--recruit{background:hsl(var(--coffee-feedback-info) / .10);border-color:hsl(var(--coffee-feedback-info) / .28)}
+.corgi .head .bubble .timeline__inlineActions button[data-action-id="reopen-people"]{
+  border:1px solid hsl(var(--coffee-ember) / .28);
+  color:hsl(var(--coffee-text-secondary));
+}
+.corgi .head .bubble .timeline__inlineActions button[data-action-id="reopen-people"]:hover{background:hsl(var(--coffee-ember) / .08)}
+.coach-analysis{display:flex;flex-direction:column;gap:8px}
+.coach-cache-note{font-size:.8em;color:hsl(var(--coffee-text-tertiary))}
+.coach-score-chip{
+  display:inline-flex;
+  align-items:center;
+  padding:.28em .7em;
+  border-radius:999px;
+  font-weight:700;
+  color:#fff;
+}
+.coach-score-chip--leaf{background:hsl(var(--coffee-feedback-success))}
+.coach-score-chip--caramel{background:hsl(var(--coffee-ember))}
+.coach-score-chip--cascara{background:hsl(var(--coffee-brand-cascara))}
+.coach-ready-note{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  border-radius:12px;
+  font-size:.9em;
+  background:hsl(var(--coffee-feedback-success) / .12);
+  border:1px solid hsl(var(--coffee-feedback-success) / .22);
+}
+

@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Briefcase, FileText, Sparkles } from 'lucide-react'
+import { GlassChip } from '@/components/GlassChip'
 import { Logo } from '@/components/Logo'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ToastContainer, ToastProvider } from '@/components/ui/toast'
@@ -58,13 +59,20 @@ const JobsPage: React.FC = () => {
   }, [])
 
   return (
-    <div className="min-h-screen w-full bg-coffee-surface-primary">
+    <div className="ember-page w-full">
       <div className="max-w-7xl mx-auto p-6">
         <div className="mb-6 flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <Logo size={48} className="mt-0.5" />
+          <div className="flex items-start gap-4">
+            <div className="ember-icon-tile h-16 w-16 p-1.5">
+              <Logo size={52} />
+            </div>
             <div>
-              <h1 className="text-2xl font-bold text-coffee-text-primary mb-2">AICorgi Jobs</h1>
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <GlassChip>Local</GlassChip>
+                <GlassChip tone="neutral">No login</GlassChip>
+                <GlassChip tone="leaf">You click Apply</GlassChip>
+              </div>
+              <h1 className="ember-title text-3xl font-bold mb-2">AICorgi Jobs</h1>
               <p className="text-coffee-text-secondary">
                 Paste your resume, then let Corgi coach you on LinkedIn Jobs.
               </p>

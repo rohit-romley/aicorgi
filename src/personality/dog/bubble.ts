@@ -152,7 +152,7 @@ function getCorgiHeadElement(): HTMLElement | null {
 
 function clearHideTimer(): void {
   if (currentHideTimerId !== null) {
-    try { logger.log('mockaccino:bubble hide:timer:clear', { id: currentHideTimerId }) } catch {}
+    try { logger.log('aicorgi:bubble hide:timer:clear', { id: currentHideTimerId }) } catch {}
     clearTimeout(currentHideTimerId)
     currentHideTimerId = null
   }
@@ -197,7 +197,7 @@ function createBubbleElement(): HTMLElement {
         const header = currentBubbleElement.querySelector('.bubble__title') as HTMLElement | null
         const t = currentShownMeta?.title || header?.textContent || undefined
         const tag = currentShownMeta?.tag || 'general'
-        logger.log('mockaccino:bubble close:hidden', { title: t, tag })
+        logger.log('aicorgi:bubble close:hidden', { title: t, tag })
       }
     } catch {}
   })
@@ -217,7 +217,7 @@ function createBubbleElement(): HTMLElement {
     bubble.addEventListener('click', (ev) => {
       try { ev.stopPropagation() } catch {}
       try { (ev as any).stopImmediatePropagation?.() } catch {}
-      try { logger.log('mockaccino:bubble click:stop') } catch {}
+      try { logger.log('aicorgi:bubble click:stop') } catch {}
     })
   } catch {}
 
@@ -353,7 +353,7 @@ function renderBubbleContents(bubble: HTMLElement, contentSpec: BubbleContent, o
 function ensureBubble(): HTMLElement | null {
   let bubble = currentBubbleElement
   if (bubble && bubble.isConnected) {
-    try { logger.log('mockaccino:bubble ensure:reuse') } catch {}
+    try { logger.log('aicorgi:bubble ensure:reuse') } catch {}
     return bubble
   }
 
@@ -362,14 +362,14 @@ function ensureBubble(): HTMLElement | null {
     try {
       const cntCorgi = document.querySelectorAll('.corgi').length
       const cntHead = document.querySelectorAll('.corgi .head').length
-      logger.warn('mockaccino:bubble ensure:missingHead', { cntCorgi, cntHead })
+      logger.warn('aicorgi:bubble ensure:missingHead', { cntCorgi, cntHead })
     } catch {}
     return null
   }
 
   bubble = createBubbleElement()
   head.appendChild(bubble)
-  try { logger.log('mockaccino:bubble ensure:create:done') } catch {}
+  try { logger.log('aicorgi:bubble ensure:create:done') } catch {}
   ;(bubble.style as any).setProperty?.('--bubble-offset-x', '56px')
   bubble.removeAttribute('aria-hidden')
   currentBubbleElement = bubble
@@ -407,12 +407,12 @@ function toSaveableSnapshot(content: BubbleContent, options: DogSayOptions): { c
 }
 
 export function dogSay(content: BubbleContent, options: DogSayOptions = {}): void {
-  const lock = (window as any).__mockaccinoBubbleLock
+  const lock = (window as any).__aicorgiBubbleLock
   if (lock && options.snapshotTag !== 'login-cta') return
   const replaceIfVisible = options.replaceIfVisible !== false
 
   if (currentBubbleElement && currentBubbleElement.isConnected && !replaceIfVisible) {
-    try { logger.log('mockaccino:bubble show:queued', { hasPending: pendingQueue.length }) } catch {}
+    try { logger.log('aicorgi:bubble show:queued', { hasPending: pendingQueue.length }) } catch {}
     pendingQueue.push({ content, options })
     return
   }
@@ -432,11 +432,11 @@ export function dogSay(content: BubbleContent, options: DogSayOptions = {}): voi
     if (options.snapshotTag === 'coach') {
       lastCoachSnapshot = snap
     }
-    try { logger.log('mockaccino:bubble last:set', { kind: snap.content.kind, title: snap.options.title, status: snap.options.status, persist, tag: options.snapshotTag || 'general' }) } catch {}
+    try { logger.log('aicorgi:bubble last:set', { kind: snap.content.kind, title: snap.options.title, status: snap.options.status, persist, tag: options.snapshotTag || 'general' }) } catch {}
   } else if (options.snapshotTag === 'coach' && typeof options.reopenFactory === 'function') {
     // Non-serializable coach bubble: keep a reopener factory
     lastCoachReopener = options.reopenFactory
-    try { logger.log('mockaccino:bubble last:set', { kind: 'custom', title: options.title, persist: false, tag: 'coach:factory' }) } catch {}
+    try { logger.log('aicorgi:bubble last:set', { kind: 'custom', title: options.title, persist: false, tag: 'coach:factory' }) } catch {}
   }
 
   // Track currently shown bubble meta for close logging
@@ -464,7 +464,7 @@ export function dogSay(content: BubbleContent, options: DogSayOptions = {}): voi
   } catch {}
 
   recalcBubbleDimensions(bubble)
-  try { logger.log('mockaccino:bubble show:displayed') } catch {}
+  try { logger.log('aicorgi:bubble show:displayed') } catch {}
 
   const onViewportChange = () => {
     if (!currentBubbleElement || !currentBubbleElement.isConnected) return
@@ -489,7 +489,7 @@ export function dogSay(content: BubbleContent, options: DogSayOptions = {}): voi
 
   clearHideTimer()
   if (typeof options.timeoutMs === 'number' && options.timeoutMs > 0) {
-    try { logger.log('mockaccino:bubble hide:timer:set', { ms: options.timeoutMs }) } catch {}
+    try { logger.log('aicorgi:bubble hide:timer:set', { ms: options.timeoutMs }) } catch {}
     currentHideTimerId = window.setTimeout(() => {
       dogHide('timer')
     }, options.timeoutMs)
@@ -497,7 +497,7 @@ export function dogSay(content: BubbleContent, options: DogSayOptions = {}): voi
 }
 
 export function setBubbleLock(lock: 'login-cta' | null): void {
-  ;(window as any).__mockaccinoBubbleLock = lock
+  ;(window as any).__aicorgiBubbleLock = lock
 }
 
 export type HideReason =
@@ -510,7 +510,7 @@ export type HideReason =
   | 'unknown'
 
 export function dogHide(reason: HideReason = 'unknown'): void {
-  try { logger.log('mockaccino:bubble hide:invoke', { reason, queueLen: pendingQueue.length }) } catch {}
+  try { logger.log('aicorgi:bubble hide:invoke', { reason, queueLen: pendingQueue.length }) } catch {}
   clearHideTimer()
 
   const next = pendingQueue.shift()
@@ -522,7 +522,7 @@ export function dogHide(reason: HideReason = 'unknown'): void {
     const snap = toSaveableSnapshot(next.content, next.options)
     if (snap) {
       lastBubbleSnapshot = snap
-      try { logger.log('mockaccino:bubble last:set') } catch {}
+      try { logger.log('aicorgi:bubble last:set') } catch {}
     }
     if (next.options.status) {
       bubble.setAttribute('data-age', next.options.status)
@@ -542,7 +542,7 @@ export function dogHide(reason: HideReason = 'unknown'): void {
       const header = currentBubbleElement.querySelector('.bubble__title') as HTMLElement | null
       const title = currentShownMeta?.title || header?.textContent || undefined
       const tag = currentShownMeta?.tag || 'general'
-      logger.log('mockaccino:bubble close:removed', { title, tag })
+      logger.log('aicorgi:bubble close:removed', { title, tag })
     } catch {}
     const handler = (currentBubbleElement as any).__onViewportChange as
       | ((this: Window, ev: Event) => any)
@@ -552,7 +552,7 @@ export function dogHide(reason: HideReason = 'unknown'): void {
       window.removeEventListener('scroll', handler, true)
     }
     currentBubbleElement.parentElement.removeChild(currentBubbleElement)
-    try { logger.log('mockaccino:bubble hide:removed') } catch {}
+    try { logger.log('aicorgi:bubble hide:removed') } catch {}
   }
   currentBubbleElement = null
   currentShownMeta = null
@@ -590,11 +590,11 @@ export function setBubbleActionLabel(actionId: string, label: string): void {
 export function isBubbleVisible(): boolean {
   try {
     const el = currentBubbleElement
-    if (!el || !el.isConnected) { try { logger.log('mockaccino:bubble visible:check', { visible: false, reason: 'disconnected' }) } catch {}; return false }
+    if (!el || !el.isConnected) { try { logger.log('aicorgi:bubble visible:check', { visible: false, reason: 'disconnected' }) } catch {}; return false }
     const cs = getComputedStyle(el)
     const rect = el.getBoundingClientRect()
     const isShown = cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 0 && rect.height > 0
-    try { logger.log('mockaccino:bubble visible:check', { visible: isShown, display: cs.display, visibility: cs.visibility, w: rect.width, h: rect.height }) } catch {}
+    try { logger.log('aicorgi:bubble visible:check', { visible: isShown, display: cs.display, visibility: cs.visibility, w: rect.width, h: rect.height }) } catch {}
     return isShown
   } catch { return false }
 }
@@ -610,7 +610,7 @@ export function reopenHiddenBubble(): boolean {
     if (!el.hasAttribute('hidden')) return false
     el.removeAttribute('hidden')
     el.removeAttribute('data-hidden')
-    try { logger.log('mockaccino:bubble reopen:hidden:success') } catch {}
+    try { logger.log('aicorgi:bubble reopen:hidden:success') } catch {}
     return true
   } catch { return false }
 }
@@ -621,17 +621,17 @@ export function showLastBubble(): boolean {
   const chosen = lastCoachSnapshot || lastBubbleSnapshot
   if (!chosen) {
     if (lastCoachReopener) {
-      try { logger.log('mockaccino:bubble last:show:attempt', { title: undefined, source: 'coach:factory' }) } catch {}
+      try { logger.log('aicorgi:bubble last:show:attempt', { title: undefined, source: 'coach:factory' }) } catch {}
       try { lastCoachReopener() } catch {}
-      try { logger.log('mockaccino:bubble last:show:success', { title: undefined, source: 'coach:factory' }) } catch {}
+      try { logger.log('aicorgi:bubble last:show:success', { title: undefined, source: 'coach:factory' }) } catch {}
       return true
     }
     return false
   }
   try {
-    try { logger.log('mockaccino:bubble last:show:attempt', { title: chosen.options.title, source: (lastCoachSnapshot && chosen === lastCoachSnapshot) ? 'coach' : 'general' }) } catch {}
+    try { logger.log('aicorgi:bubble last:show:attempt', { title: chosen.options.title, source: (lastCoachSnapshot && chosen === lastCoachSnapshot) ? 'coach' : 'general' }) } catch {}
     dogSay(chosen.content as BubbleContent, { ...chosen.options, replaceIfVisible: true })
-    try { logger.log('mockaccino:bubble last:show:success', { title: chosen.options.title, source: (lastCoachSnapshot && chosen === lastCoachSnapshot) ? 'coach' : 'general' }) } catch {}
+    try { logger.log('aicorgi:bubble last:show:success', { title: chosen.options.title, source: (lastCoachSnapshot && chosen === lastCoachSnapshot) ? 'coach' : 'general' }) } catch {}
     return true
   } catch {
     return false

@@ -28,7 +28,7 @@ export async function markdownToSanitizedHtml(markdown: string): Promise<string>
 
     return clean
   } catch (error) {
-    console.error('mockaccino:preview:markdown-error', error)
+    console.error('aicorgi:preview:markdown-error', error)
     // Fallback: treat as plain text
     return DOMPurify.sanitize(markdown.replace(/\n/g, '<br>'))
   }
@@ -219,7 +219,7 @@ export async function openResumePreview(resumeContent: string, isMarkdown = true
     const newTab = window.open('about:blank', '_blank')
     
     if (!newTab) {
-      console.error('mockaccino:preview:popup-blocked')
+      console.error('aicorgi:preview:popup-blocked')
       alert('Please allow popups to preview your resume.')
       return
     }
@@ -231,7 +231,7 @@ export async function openResumePreview(resumeContent: string, isMarkdown = true
       newTab.location.hash = '#print'
     }
   } catch (error) {
-    console.error('mockaccino:preview:open-error', error)
+    console.error('aicorgi:preview:open-error', error)
     alert('Failed to open preview. Please try again.')
   }
 }

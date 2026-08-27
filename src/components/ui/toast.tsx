@@ -115,7 +115,7 @@ const ToastComponent: React.FC<ToastProps> = ({ toast, onClose }) => {
       className={cn(
         "relative max-w-sm w-full transform transition-all duration-300 ease-in-out",
         styles.className,
-        "rounded-lg shadow-lg p-4 mb-2",
+        "rounded-2xl shadow-[0_10px_28px_hsl(24_45%_22%/0.12),0_0_20px_hsl(var(--coffee-ember)/0.14)] p-4 mb-2",
         isVisible && !isLeaving ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"
       )}
       style={styles.style}

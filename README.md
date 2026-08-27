@@ -5,7 +5,7 @@ Chrome extension: a Corgi that coaches you through LinkedIn Jobs. Paste a resume
 ## Load it
 
 1. `npm install`
-2. Copy `.env.example` to `.env`. Tailoring calls your `aicorgi-analyze` function (not Mockaccino). Add `GEMINI_API_KEY` as a Supabase secret for Gemini; without it, Analyze still returns a local keyword tailor.
+2. Copy `.env.example` to `.env`. Tailoring calls your `aicorgi-analyze` function. Add `GEMINI_API_KEY` as a Supabase secret for Gemini; without it, Analyze still returns a local keyword tailor.
 3. `npm run build`
 4. Chrome → `chrome://extensions` → Developer mode → Load unpacked → select the `dist` folder.
 5. Open LinkedIn Jobs. Paste a resume from the toolbar popup first.

@@ -1,20 +1,42 @@
-/* Central theme tokens used by content/ShadowRoot UIs (no component styling). */
-
-/* When included in a ShadowRoot, :host provides the variables to descendants. */
+/* Tokens for content-script ShadowRoots. Keep in sync with src/index.css coffee values. */
 :host, :root {
-  /* UI state tokens */
-  --ui-success: 160 71% 38%;        /* #10b981 */
-  --ui-error: 0 84% 60%;            /* #ef4444 */
-  --ui-warn: 38 70% 55%;            /* amber */
-
-  /* Neutral tokens */
+  --ui-success: 160 71% 38%;
+  --ui-error: 0 84% 60%;
+  --ui-warn: 38 70% 55%;
   --clean-white: 0 0% 100%;
-
-  /* Clean design tokens (greens) */
   --clean-green-primary: 150 81% 32%;
 
-  /* Focus ring */
+  --coffee-ember: 24 68% 57%;
+  --coffee-brand-espresso: 24 45% 22%;
+  --coffee-brand-mocha: 28 45% 35%;
+  --coffee-brand-caramel: 37 70% 48%;
+  --coffee-brand-crema: 36 60% 96%;
+  --coffee-brand-foam: 36 70% 98%;
+  --coffee-brand-cinnamon: 30 80% 55%;
+  --coffee-brand-cacao: 15 35% 45%;
+  --coffee-brand-cascara: 4 64% 47%;
+  --coffee-brand-leaf: 120 51% 37%;
+  --coffee-brand-wash: 199 66% 50%;
+  --coffee-brand-copper: 29 57% 46%;
+
+  --coffee-surface-primary: 36 70% 98%;
+  --coffee-surface-secondary: 36 60% 96%;
+  --coffee-surface-tertiary: 45 25% 92%;
+  --coffee-surface-elevated: 0 0% 100%;
+
+  --coffee-text-primary: 24 25% 15%;
+  --coffee-text-secondary: 24 15% 30%;
+  --coffee-text-tertiary: 24 10% 50%;
+  --coffee-text-inverted: 36 70% 96%;
+  --coffee-text-accent: 37 70% 48%;
+
+  --coffee-interactive-primary: 28 45% 35%;
+  --coffee-interactive-secondary: 37 70% 48%;
+  --coffee-interactive-hover: 30 80% 55%;
   --coffee-interactive-focus: 37 70% 48%;
+
+  --coffee-feedback-success: 139 45% 36%;
+  --coffee-feedback-warning: 35 85% 50%;
+  --coffee-feedback-error: 7 75% 45%;
+  --coffee-feedback-info: 210 65% 45%;
 }
-
-

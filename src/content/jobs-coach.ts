@@ -19,10 +19,48 @@ import { sanitizeHtml } from '@/lib/sanitization'
 import { hashText } from '@/lib/utils'
 import { COMPANY_DOG_HOST_ID, shouldRecheckCoach } from '@/lib/dog-hosts'
 import { registerCoachResume } from './coach-bridge'
+import { matchScoreTone } from '@/lib/ember-tone'
 
 function escapeCoachHtml(value: unknown): string {
   return sanitizeHtml(String(value ?? ''))
 }
+
+function renderCoachAnalysisHtml(input: {
+  score: number
+  gaps?: string[]
+  suggestions?: string[]
+  fromCache?: boolean
+  showReady?: boolean
+}): string {
+  const tone = matchScoreTone(input.score)
+  let html = '<div class="coach-analysis">'
+  html += `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>AI Match Score:</strong><span class="coach-score-chip coach-score-chip--${tone}">${input.score}%</span>`
+  if (input.fromCache) {
+    html += '<span class="coach-cache-note">(cached)</span>'
+  }
+  html += '</div>'
+  if (input.showReady !== false) {
+    html += '<div class="coach-ready-note"><span>✅ <strong>Tailored resume ready!</strong> Click Preview to view.</span></div>'
+  }
+  if (input.gaps && input.gaps.length > 0) {
+    html += '<details style="font-size:0.92em"><summary style="cursor:pointer;font-weight:600">Key Gaps</summary><ul style="margin:8px 0 0 18px">'
+    input.gaps.slice(0, 5).forEach((gap) => {
+      html += `<li>${escapeCoachHtml(gap)}</li>`
+    })
+    html += '</ul></details>'
+  }
+  if (input.suggestions && input.suggestions.length > 0) {
+    html += '<details style="font-size:0.92em"><summary style="cursor:pointer;font-weight:600">Top Suggestions</summary><ul style="margin:8px 0 0 18px">'
+    input.suggestions.slice(0, 5).forEach((suggestion) => {
+      html += `<li>${escapeCoachHtml(suggestion)}</li>`
+    })
+    html += '</ul></details>'
+  }
+  html += '</div>'
+  return html
+}
+
+const COACH_EMBER_BUTTON = 'linear-gradient(135deg,hsl(28 45% 35%),hsl(24 68% 57%))'
 
 function getNow(): number { return Date.now() }
 
@@ -75,8 +113,8 @@ function highlightS4Targets(): void {
     }
     const filtersUl = document.querySelector('ul.list-style-none.mt4.mb2[aria-live="polite"]') as HTMLElement | null
 
-    if (peopleCard) { peopleCard.classList.add('mockaccino-apply-glow'); s4PeopleNode = peopleCard }
-    if (filtersUl) { filtersUl.classList.add('mockaccino-apply-glow'); s4FiltersNode = filtersUl }
+    if (peopleCard) { peopleCard.classList.add('aicorgi-apply-glow'); s4PeopleNode = peopleCard }
+    if (filtersUl) { filtersUl.classList.add('aicorgi-apply-glow'); s4FiltersNode = filtersUl }
 
     if (s4PeopleNode && s4FiltersNode) return
 
@@ -101,11 +139,11 @@ function highlightS4Targets(): void {
           card = (document.querySelector('.artdeco-card.org-people-profile-card__card-spacing.org-people__card-margin-bottom') as HTMLElement | null)
             || (document.querySelector('.org-people-profile-card__card-spacing') as HTMLElement | null)
         }
-        if (card) { card.classList.add('mockaccino-apply-glow'); s4PeopleNode = card }
+        if (card) { card.classList.add('aicorgi-apply-glow'); s4PeopleNode = card }
       }
       if (!s4FiltersNode) {
         const ul = document.querySelector('ul.list-style-none.mt4.mb2[aria-live="polite"]') as HTMLElement | null
-        if (ul) { ul.classList.add('mockaccino-apply-glow'); s4FiltersNode = ul }
+        if (ul) { ul.classList.add('aicorgi-apply-glow'); s4FiltersNode = ul }
       }
       if (s4PeopleNode && s4FiltersNode) { try { s4Observer?.disconnect() } catch {}; s4Observer = null }
     })
@@ -116,8 +154,8 @@ function highlightS4Targets(): void {
 
 function clearS4Targets(): void {
   try {
-    if (s4PeopleNode) { s4PeopleNode.classList.remove('mockaccino-apply-glow'); s4PeopleNode = null }
-    if (s4FiltersNode) { s4FiltersNode.classList.remove('mockaccino-apply-glow'); s4FiltersNode = null }
+    if (s4PeopleNode) { s4PeopleNode.classList.remove('aicorgi-apply-glow'); s4PeopleNode = null }
+    if (s4FiltersNode) { s4FiltersNode.classList.remove('aicorgi-apply-glow'); s4FiltersNode = null }
     if (s4Observer) { try { s4Observer.disconnect() } catch {}; s4Observer = null }
   } catch {}
 }
@@ -216,7 +254,7 @@ async function resumeFromRecord(rec: JobCoachRecord): Promise<void> {
   const next = getNextStep(rec)
   try { console.log('🤖 Coach: resume', { lastCompletedStep: rec.lastCompletedStep, next }) } catch {}
   if (rec.currentStatus === 'completed') {
-    try { console.log('Mockaccino coach:completed:render') } catch {}
+    try { console.log('AICorgi coach:completed:render') } catch {}
       // Add View Jobs Applied button if job has been successfully applied
       const extraActions = rec.applied === true
         ? [{
@@ -263,7 +301,7 @@ async function resumeFromRecord(rec: JobCoachRecord): Promise<void> {
 
 
 // --- Apply button glow helpers (S1_APPLY only) ---
-const APPLY_GLOW_STYLE_ID = 'mockaccino-apply-glow-style'
+const APPLY_GLOW_STYLE_ID = 'aicorgi-apply-glow-style'
 let applyGlowActive = false
 let applyGlowObserver: MutationObserver | null = null
 // Track per-button handlers so we can cleanly remove them
@@ -283,25 +321,25 @@ function ensureApplyGlowStyles(): void {
     const style = document.createElement('style')
     style.id = APPLY_GLOW_STYLE_ID
     style.textContent = `
-.mockaccino-apply-glow {
-  box-shadow: 0 0 0 2px hsla(37, 70%, 48%, 0.40), 0 0 22px 2px hsla(37, 70%, 48%, 0.45) !important;
-  animation: mockaccino-apply-pulse 1.6s ease-in-out infinite;
+.aicorgi-apply-glow {
+  box-shadow: 0 0 0 2px hsla(24, 68%, 57%, 0.45), 0 0 18px 2px hsla(24, 68%, 57%, 0.40) !important;
+  animation: aicorgi-apply-pulse 1.6s ease-in-out infinite;
   transform-origin: center center;
   backface-visibility: hidden;
   will-change: transform, box-shadow;
 }
-@keyframes mockaccino-apply-pulse {
+@keyframes aicorgi-apply-pulse {
   0%, 100% {
     transform: scale(1);
-    box-shadow: 0 0 0 2px hsla(37, 70%, 48%, 0.40), 0 0 22px 2px hsla(37, 70%, 48%, 0.45);
+    box-shadow: 0 0 0 2px hsla(24, 68%, 57%, 0.45), 0 0 18px 2px hsla(24, 68%, 57%, 0.40);
   }
   50% {
-    transform: scale(1.04);
-    box-shadow: 0 0 0 3px hsla(37, 70%, 48%, 0.50), 0 0 26px 3px hsla(37, 70%, 48%, 0.55);
+    transform: scale(1.02);
+    box-shadow: 0 0 0 3px hsla(24, 68%, 57%, 0.55), 0 0 22px 3px hsla(24, 68%, 57%, 0.50);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mockaccino-apply-glow { animation: none; }
+  .aicorgi-apply-glow { animation: none; }
 }
 `
     ;(document.head || document.documentElement).appendChild(style)
@@ -339,7 +377,7 @@ function addGlowToApplyButtons(): boolean {
   const buttons = findApplyButtons()
   if (buttons.length === 0) return false
   buttons.forEach(b => {
-    b.classList.add('mockaccino-apply-glow')
+    b.classList.add('aicorgi-apply-glow')
     // Attach interaction handlers once
     if (!applyGlowHandlers.has(b)) {
       const enter = () => { try { (b.style as any).animationPlayState = 'paused' } catch {} }
@@ -369,9 +407,9 @@ function addGlowToApplyButtons(): boolean {
 
 function removeGlowFromApplyButtons(): void {
   try {
-    const glows = Array.from(document.querySelectorAll('button.mockaccino-apply-glow')) as HTMLButtonElement[]
+    const glows = Array.from(document.querySelectorAll('button.aicorgi-apply-glow')) as HTMLButtonElement[]
     glows.forEach(g => {
-      g.classList.remove('mockaccino-apply-glow')
+      g.classList.remove('aicorgi-apply-glow')
       try { (g.style as any).animationPlayState = '' } catch {}
       const h = applyGlowHandlers.get(g)
       if (h) {
@@ -454,12 +492,12 @@ async function loadRecord(): Promise<JobCoachRecord | null> {
   try {
     const current = getCurrentJobUrl()
     const key = getJobCoachKey(current)
-    try { console.group('🤖 Coach: loadRecord'); console.log('Current URL:', current, 'Key:', key); console.log('mockaccino:coach-sync load:start', { key, url: current }) } catch {}
+    try { console.group('🤖 Coach: loadRecord'); console.log('Current URL:', current, 'Key:', key); console.log('aicorgi:coach-sync load:start', { key, url: current }) } catch {}
     // Primary: direct job key
     const res = await chrome.storage?.local?.get?.([key])
     const resObj: any = (res as any) || {}
     const direct = resObj[key] as JobCoachRecord | undefined
-    if (direct) { try { console.log('mockaccino:coach-sync load:directHit', { key, lastCompletedStep: (direct as any)?.lastCompletedStep, updatedAt: (direct as any)?.updatedAt }); console.log('Found direct record for key'); console.groupEnd() } catch {}; return direct }
+    if (direct) { try { console.log('aicorgi:coach-sync load:directHit', { key, lastCompletedStep: (direct as any)?.lastCompletedStep, updatedAt: (direct as any)?.updatedAt }); console.log('Found direct record for key'); console.groupEnd() } catch {}; return direct }
 
     // If on a company People page, try alias lookup
     if (window.location.pathname.includes('/company/') && window.location.pathname.includes('/people')) {
@@ -473,7 +511,7 @@ async function loadRecord(): Promise<JobCoachRecord | null> {
         const canon = await chrome.storage?.local?.get?.([canonicalKey])
         const canonObj: any = (canon as any) || {}
         const rec = canonObj[canonicalKey] as JobCoachRecord | undefined
-        if (rec) { try { console.log('mockaccino:coach-sync load:aliasHit', { aliasKey, canonicalKey, lastCompletedStep: (rec as any)?.lastCompletedStep, updatedAt: (rec as any)?.updatedAt }); console.log('Loaded canonical record via alias'); console.groupEnd() } catch {}; return rec }
+        if (rec) { try { console.log('aicorgi:coach-sync load:aliasHit', { aliasKey, canonicalKey, lastCompletedStep: (rec as any)?.lastCompletedStep, updatedAt: (rec as any)?.updatedAt }); console.log('Loaded canonical record via alias'); console.groupEnd() } catch {}; return rec }
       }
     }
     // Migration: if canonical (li_job:ID) record missing, try to locate legacy records and alias them
@@ -491,7 +529,7 @@ async function loadRecord(): Promise<JobCoachRecord | null> {
           const rec = legacy[v]
           if (rec) {
             await chrome.storage?.local?.set?.({ [key]: rec } as any)
-            try { console.log('mockaccino:coach-sync migrate', { from: v, to: key }); console.log('Migrated legacy coach record to canonical key from', v) } catch {}
+            try { console.log('aicorgi:coach-sync migrate', { from: v, to: key }); console.log('Migrated legacy coach record to canonical key from', v) } catch {}
             console.groupEnd()
             return rec as JobCoachRecord
           }
@@ -508,12 +546,12 @@ async function saveRecord(rec: JobCoachRecord): Promise<void> {
     const key = getJobCoachKey(rec.jobUrl)
     rec.updatedAt = getNow()
     await chrome.storage?.local?.set?.({ [key]: rec } as any)
-    try { console.log('mockaccino:coach-sync save', { key, lastCompletedStep: rec.lastCompletedStep, currentStatus: rec.currentStatus, updatedAt: rec.updatedAt }) } catch {}
+    try { console.log('aicorgi:coach-sync save', { key, lastCompletedStep: rec.lastCompletedStep, currentStatus: rec.currentStatus, updatedAt: rec.updatedAt }) } catch {}
     // Create/update alias mapping for People URL to canonical record key
     if (rec.peopleUrl) {
       const aliasKey = `jobs_coach_alias:${keyFromUrl(rec.peopleUrl)}`
       await chrome.storage?.local?.set?.({ [aliasKey]: key } as any)
-      try { console.log('🤖 Coach: saved alias', { peopleUrl: rec.peopleUrl, aliasKey, canonicalKey: key }); console.log('mockaccino:coach-sync aliasSaved', { aliasKey, canonicalKey: key }) } catch {}
+      try { console.log('🤖 Coach: saved alias', { peopleUrl: rec.peopleUrl, aliasKey, canonicalKey: key }); console.log('aicorgi:coach-sync aliasSaved', { aliasKey, canonicalKey: key }) } catch {}
     }
   } catch {}
 }
@@ -687,11 +725,11 @@ function say(
           wrapper.style.gap = '8px'
 
           const jdSummary = document.createElement('div')
-          jdSummary.className = 'mockaccino-tailor-jd-status'
+          jdSummary.className = 'aicorgi-tailor-jd-status'
           jdSummary.style.fontSize = '0.92em'
           jdSummary.style.lineHeight = '1.5'
-          jdSummary.style.color = 'rgba(62,57,84,.75)'
-          jdSummary.style.background = 'rgba(62,57,84,.05)'
+          jdSummary.style.color = 'hsl(24 15% 30% / 0.85)'
+          jdSummary.style.background = 'hsl(28 45% 35% / 0.06)'
           jdSummary.style.borderRadius = '8px'
           jdSummary.style.padding = '8px'
           const hasJd = !!rec.jobDescription?.text
@@ -700,12 +738,12 @@ function say(
             : "Fetching job description from LinkedIn…"
           wrapper.appendChild(jdSummary)
 
-          const fallbackClass = 'mockaccino-tailor-jd-fallback'
+          const fallbackClass = 'aicorgi-tailor-jd-fallback'
           const fallback = document.createElement('div')
           fallback.className = fallbackClass
           fallback.style.fontSize = '0.85em'
-          fallback.style.color = 'rgba(62,57,84,.75)'
-          fallback.style.background = 'rgba(62,57,84,.05)'
+          fallback.style.color = 'hsl(24 15% 30% / 0.85)'
+          fallback.style.background = 'hsl(28 45% 35% / 0.06)'
           fallback.style.borderRadius = '8px'
           fallback.style.padding = '8px'
           if (rec.jobDescription?.truncated || !rec.jobDescription) {
@@ -717,11 +755,11 @@ function say(
 
           // Resume status + Open Editor button (dashboard sub-tab)
           const resumeStatus = document.createElement('div')
-          resumeStatus.className = 'mockaccino-tailor-resume-status'
+          resumeStatus.className = 'aicorgi-tailor-resume-status'
           resumeStatus.style.fontSize = '0.92em'
           resumeStatus.style.lineHeight = '1.5'
-          resumeStatus.style.color = 'rgba(62,57,84,.80)'
-          resumeStatus.style.background = 'rgba(62,57,84,.05)'
+          resumeStatus.style.color = 'hsl(24 15% 30% / 0.88)'
+          resumeStatus.style.background = 'hsl(28 45% 35% / 0.06)'
           resumeStatus.style.borderRadius = '8px'
           resumeStatus.style.padding = '8px'
           resumeStatus.textContent = 'Resume: Not set'
@@ -731,9 +769,9 @@ function say(
           openBtn.type = 'button'
           openBtn.textContent = 'Open Resume Editor'
           openBtn.style.appearance = 'none'
-          openBtn.style.background = 'rgba(62,57,84,.07)'
-          openBtn.style.color = 'rgba(62,57,84,.95)'
-          openBtn.style.border = '1px solid rgba(62,57,84,.25)'
+          openBtn.style.background = 'hsl(28 45% 35% / 0.08)'
+          openBtn.style.color = 'hsl(24 25% 15% / 0.95)'
+          openBtn.style.border = '1px solid hsl(28 45% 35% / 0.25)'
           openBtn.style.borderRadius = '.6em'
           openBtn.style.padding = '.45em .8em'
           openBtn.style.fontWeight = '600'
@@ -788,9 +826,9 @@ function say(
           analyzeBtn.disabled = false
           // Active styling
           analyzeBtn.style.appearance = 'none'
-          analyzeBtn.style.background = 'rgba(62,57,84,.07)'
-          analyzeBtn.style.color = 'rgba(62,57,84,.95)'
-          analyzeBtn.style.border = '1px solid rgba(62,57,84,.25)'
+          analyzeBtn.style.background = 'hsl(28 45% 35% / 0.08)'
+          analyzeBtn.style.color = 'hsl(24 25% 15% / 0.95)'
+          analyzeBtn.style.border = '1px solid hsl(28 45% 35% / 0.25)'
           analyzeBtn.style.borderRadius = '.6em'
           analyzeBtn.style.padding = '.45em .8em'
           analyzeBtn.style.fontWeight = '600'
@@ -808,7 +846,7 @@ function say(
           analyzeBtn.addEventListener('click', async () => {
             try {
               try {
-                console.warn('mockaccino:ui:analyze:click')
+                console.warn('aicorgi:ui:analyze:click')
               } catch {}
               const resumeText = String(savedText || '')
               const jd = rec.jobDescription
@@ -824,8 +862,8 @@ function say(
                   jdTruncated,
                   resumeHead: resumeText.slice(0, 120)
                 }
-                console.warn('mockaccino:diag:analyze:input', inputDiag)
-                try { console.warn('mockaccino:diag:analyze:input:json', JSON.stringify(inputDiag)) } catch {}
+                console.warn('aicorgi:diag:analyze:input', inputDiag)
+                try { console.warn('aicorgi:diag:analyze:input:json', JSON.stringify(inputDiag)) } catch {}
               } catch {}
               
               if (!resumeText || resumeText.trim().length === 0) {
@@ -842,10 +880,10 @@ function say(
               analyzeBtn.disabled = true
               analyzeBtn.textContent = 'Analyzing...'
               analyzeBtn.style.cursor = 'wait'
-              results.innerHTML = '<div style="display:flex;align-items:center;gap:8px;color:rgba(62,57,84,.85);font-size:0.95em">🤖 <span>Analyzing your resume...</span></div>'
+              results.innerHTML = '<div style="display:flex;align-items:center;gap:8px;color:hsl(24 15% 30% / 0.90);font-size:0.95em">🤖 <span>Analyzing your resume...</span></div>'
               
               // Call background to analyze
-              try { console.warn('mockaccino:ui:analyze:send', { type: 'ANALYZE_TAILOR_GEMINI' }) } catch {}
+              try { console.warn('aicorgi:ui:analyze:send', { type: 'ANALYZE_TAILOR_GEMINI' }) } catch {}
               chrome.runtime.sendMessage(
                 {
                   type: 'ANALYZE_TAILOR_GEMINI',
@@ -858,7 +896,7 @@ function say(
                 (response: any) => {
                   try {
                     try {
-                      console.warn('mockaccino:ui:analyze:response', {
+                      console.warn('aicorgi:ui:analyze:response', {
                         ok: !!(response && response.success),
                         hasResult: !!response?.result,
                         model: response?.result?.model,
@@ -897,8 +935,8 @@ function say(
                           cacheKey,
                           ts: timestamp
                         }
-                        console.warn('mockaccino:diag:analyze:output', outDiag)
-                        try { console.warn('mockaccino:diag:analyze:output:json', JSON.stringify(outDiag)) } catch {}
+                        console.warn('aicorgi:diag:analyze:output', outDiag)
+                        try { console.warn('aicorgi:diag:analyze:output:json', JSON.stringify(outDiag)) } catch {}
                       } catch {}
                       
                       // Store analysis and fixedResume in rec
@@ -919,55 +957,20 @@ function say(
                         chrome.storage.local.set({ [jobKey]: rec })
                       } catch {}
                       
-                      // Build results HTML
-                      let html = '<div style="display:flex;flex-direction:column;gap:8px">'
-                      
-                      // AI Match Score badge
-                      const scoreColor = score >= 70 ? '#2fbf71' : score >= 50 ? '#f6ad55' : '#e54b4b'
-                      html += `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>AI Match Score:</strong><span style="background:${scoreColor};color:#fff;padding:4px 10px;border-radius:999px;font-weight:600;font-size:0.9em">${score}%</span>`
-                      if (fromCache) {
-                        html += '<span style="font-size:0.8em;color:rgba(62,57,84,.65)">(cached)</span>'
-                      }
-                      html += '</div>'
-                      
-                      // Tailored resume ready badge
-                      if (fixedResume && (fixedResume.markdown || fixedResume.text)) {
-                        html += '<div style="display:flex;align-items:center;gap:8px;padding:8px;background:rgba(47,191,113,.10);border-radius:8px;font-size:0.9em">'
-                        html += '<span>✅ <strong>Tailored resume ready!</strong> Click Preview to view.</span>'
-                        html += '</div>'
-                      }
-                      
-                      // Gaps
-                      if (gaps && gaps.length > 0) {
-                        html += '<div style="display:flex;flex-direction:column;gap:4px">'
-                        html += '<strong style="font-size:0.92em">Key Gaps:</strong>'
-                        html += '<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:2px">'
-                        gaps.slice(0, 5).forEach((gap: string) => {
-                          html += `<li style="font-size:0.9em;color:rgba(62,57,84,.85)">${escapeCoachHtml(gap)}</li>`
-                        })
-                        html += '</ul></div>'
-                      }
-                      
-                      // Suggestions (collapsed by default)
-                      if (suggestions && suggestions.length > 0) {
-                        html += '<details style="font-size:0.92em">'
-                        html += '<summary style="cursor:pointer;color:rgba(62,57,84,.85);font-weight:600">Top Suggestions</summary>'
-                        html += '<ul style="margin:8px 0 0 18px;display:flex;flex-direction:column;gap:2px">'
-                        suggestions.slice(0, 3).forEach((suggestion: string) => {
-                          html += `<li style="font-size:0.95em;color:rgba(62,57,84,.85)">${escapeCoachHtml(suggestion)}</li>`
-                        })
-                        html += '</ul></details>'
-                      }
-                      
-                      html += '</div>'
-                      results.innerHTML = html
+                      results.innerHTML = renderCoachAnalysisHtml({
+                        score,
+                        gaps,
+                        suggestions,
+                        fromCache,
+                        showReady: Boolean(fixedResume && (fixedResume.markdown || fixedResume.text)),
+                      })
                       
                       // Enable PDF button if fixedResume exists
                       if (fixedResume && (fixedResume.markdown || fixedResume.text)) {
                         pdfBtn.disabled = false
                         pdfBtn.removeAttribute('aria-disabled')
                         pdfBtn.textContent = 'Preview & Download PDF'
-                        pdfBtn.style.background = 'linear-gradient(135deg,rgba(62,57,84,.88),rgba(62,57,84,.75))'
+                        pdfBtn.style.background = COACH_EMBER_BUTTON
                         pdfBtn.style.color = '#fff'
                         pdfBtn.style.border = 'none'
                         pdfBtn.style.cursor = 'pointer'
@@ -994,7 +997,7 @@ function say(
                             
                             // Generate jobKey
                             const analyzeJobKey = analyzeJobId ? `li_job:${analyzeJobId}` : `job_${Date.now()}`
-                            console.warn('mockaccino:analyze:save:begin', { analyzeJobKey, analyzeJobId })
+                            console.warn('aicorgi:analyze:save:begin', { analyzeJobKey, analyzeJobId })
                             
                             // Calculate base resume hash for staleness tracking
                             let analyzeBaseResumeHash = ''
@@ -1027,7 +1030,7 @@ function say(
                               }
                             }, (saveResponse: any) => {
                               try {
-                                console.warn('mockaccino:analyze:save:response', { 
+                                console.warn('aicorgi:analyze:save:response', { 
                                   ok: !!saveResponse?.success, 
                                   code: saveResponse?.code || null 
                                 })
@@ -1048,10 +1051,10 @@ function say(
                               payload: { step: 'S1_TAILOR', trigger: 'resume_tailored', matchScore: score }
                             })
                             flushDogEvents()
-                            console.warn('mockaccino:analyze:event:emitted', { type: 'step_completed', step: 'S1_TAILOR', analyzeJobKey })
+                            console.warn('aicorgi:analyze:event:emitted', { type: 'step_completed', step: 'S1_TAILOR', analyzeJobKey })
                           } catch {}
                           } catch (saveError) {
-                            console.warn('mockaccino:analyze:save:error', saveError)
+                            console.warn('aicorgi:analyze:save:error', saveError)
                             // Don't block UI on save error
                           }
                         })()
@@ -1077,7 +1080,7 @@ function say(
                       analyzeBtn.style.cursor = 'pointer'
                     }
                   } catch (renderError) {
-                    console.error('mockaccino:tailor:render-error', renderError)
+                    console.error('aicorgi:tailor:render-error', renderError)
                     results.innerHTML = '<div style="color:#e54b4b;font-size:0.9em">❌ Failed to display results. Please try again.</div>'
                     analyzeBtn.disabled = false
                     analyzeBtn.textContent = 'Retry analysis'
@@ -1087,7 +1090,7 @@ function say(
               )
               
             } catch (error) {
-              console.error('mockaccino:tailor:analyze-error', error)
+              console.error('aicorgi:tailor:analyze-error', error)
               results.innerHTML = '<div style="color:#e54b4b;font-size:0.9em">❌ Analysis failed. Please try again.</div>'
               analyzeBtn.disabled = false
               analyzeBtn.textContent = 'Retry analysis'
@@ -1104,8 +1107,8 @@ function say(
           pdfBtn.setAttribute('aria-disabled', 'true')
           pdfBtn.style.appearance = 'none'
           pdfBtn.style.background = 'transparent'
-          pdfBtn.style.color = 'rgba(62,57,84,.70)'
-          pdfBtn.style.border = '1px dashed rgba(62,57,84,.35)'
+          pdfBtn.style.color = 'hsl(24 10% 50%)'
+          pdfBtn.style.border = '1px dashed hsl(28 45% 35% / 0.35)'
           pdfBtn.style.borderRadius = '.6em'
           pdfBtn.style.padding = '.45em .8em'
           pdfBtn.style.fontWeight = '600'
@@ -1120,14 +1123,14 @@ function say(
           // PDF click handler
           pdfBtn.addEventListener('click', async () => {
             try {
-              try { console.warn('mockaccino:ui:pdf:click:start') } catch {}
+              try { console.warn('aicorgi:ui:pdf:click:start') } catch {}
               if (!rec.fixedResume || (!rec.fixedResume.markdown && !rec.fixedResume.text)) {
                 alert('No tailored resume available. Please analyze your resume first.')
                 return
               }
               
               const content = rec.fixedResume.markdown || rec.fixedResume.text || ''
-              try { console.warn('mockaccino:ui:pdf:content', { len: content.length, hasMarkdown: !!rec.fixedResume.markdown }) } catch {}
+              try { console.warn('aicorgi:ui:pdf:content', { len: content.length, hasMarkdown: !!rec.fixedResume.markdown }) } catch {}
               
               // Extract jobId from URL
               let jobId: string | null = null
@@ -1146,7 +1149,7 @@ function say(
               
               // Generate jobKey
               const jobKey = jobId ? `li_job:${jobId}` : `job_${Date.now()}`
-              try { console.warn('mockaccino:ui:pdf:jobKey', { jobKey, jobId }) } catch {}
+              try { console.warn('aicorgi:ui:pdf:jobKey', { jobKey, jobId }) } catch {}
               
               // Disable button during save
               pdfBtn.disabled = true
@@ -1180,7 +1183,7 @@ function say(
                   }
                 }, resolve)
               })
-              try { console.warn('mockaccino:ui:pdf:save:response', { ok: !!saveResponse?.success, code: saveResponse?.code || null }) } catch {}
+              try { console.warn('aicorgi:ui:pdf:save:response', { ok: !!saveResponse?.success, code: saveResponse?.code || null }) } catch {}
               
               if (!saveResponse.success) {
                 const detailed = [
@@ -1208,14 +1211,14 @@ function say(
                 type: 'OPEN_DASHBOARD_TAB',
                 url: dashboardUrl
               })
-              try { console.warn('mockaccino:ui:pdf:openDashboard', { url: dashboardUrl }) } catch {}
+              try { console.warn('aicorgi:ui:pdf:openDashboard', { url: dashboardUrl }) } catch {}
               
               // Reset button
               pdfBtn.disabled = false
               pdfBtn.textContent = 'Preview & Download PDF'
               pdfBtn.style.cursor = 'pointer'
             } catch (error) {
-              console.error('mockaccino:tailor:pdf-save-error', error)
+              console.error('aicorgi:tailor:pdf-save-error', error)
               const msg = error instanceof Error ? error.message : (typeof error === 'string' ? error : JSON.stringify(error))
               alert(`Failed to save tailored resume.\n${msg}`)
               pdfBtn.disabled = false
@@ -1241,7 +1244,7 @@ function say(
               try {
                 const cloud = (r && r.success) ? String(r.text || '') : ''
                 try {
-                  console.warn('mockaccino:diag:resume:cloud', {
+                  console.warn('aicorgi:diag:resume:cloud', {
                     success: !!(r && r.success),
                     len: cloud.length,
                     hasEducation: /(^|\n)\s*education\b/i.test(cloud),
@@ -1265,7 +1268,7 @@ function say(
                       const txtV1 = (res || {})[RESUME_TAILOR_KEY] as string | undefined
                       const txt = (typeof txtV2 === 'string' && txtV2.trim().length > 0) ? txtV2 : txtV1
                       try {
-                        console.warn('mockaccino:diag:resume:local-fallback', {
+                        console.warn('aicorgi:diag:resume:local-fallback', {
                           hasV2: typeof txtV2 === 'string' && txtV2.trim().length > 0,
                           hasV1: typeof txtV1 === 'string' && txtV1.trim().length > 0,
                           len: typeof txt === 'string' ? txt.length : 0,
@@ -1312,7 +1315,7 @@ function say(
               pdfBtn.disabled = false
               pdfBtn.removeAttribute('aria-disabled')
               pdfBtn.textContent = 'Preview & Download PDF'
-              pdfBtn.style.background = 'linear-gradient(135deg,rgba(62,57,84,.88),rgba(62,57,84,.75))'
+              pdfBtn.style.background = COACH_EMBER_BUTTON
               pdfBtn.style.color = '#fff'
               pdfBtn.style.border = 'none'
               pdfBtn.style.cursor = 'pointer'
@@ -1320,17 +1323,7 @@ function say(
               // Show existing analysis if available
               if (rec.analysis) {
                 const { score, gaps } = rec.analysis
-                let html = '<div style="display:flex;flex-direction:column;gap:8px">'
-                const scoreColor = score >= 70 ? '#2fbf71' : score >= 50 ? '#f6ad55' : '#e54b4b'
-                html += `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>AI Match Score:</strong><span style="background:${scoreColor};color:#fff;padding:4px 10px;border-radius:999px;font-weight:600;font-size:0.9em">${score}%</span></div>`
-                html += '<div style="display:flex;align-items:center;gap:8px;padding:8px;background:rgba(47,191,113,.10);border-radius:8px;font-size:0.9em"><span>✅ <strong>Tailored resume ready!</strong> Click Preview to view.</span></div>'
-                if (gaps && gaps.length > 0) {
-                  html += '<details style="font-size:0.92em"><summary style="cursor:pointer;color:rgba(62,57,84,.85);font-weight:600">Key Gaps</summary><ul style="margin:8px 0 0 18px">'
-                  gaps.slice(0, 5).forEach((gap: string) => html += `<li style="font-size:0.95em;color:rgba(62,57,84,.85)">${escapeCoachHtml(gap)}</li>`)
-                  html += '</ul></details>'
-                }
-                html += '</div>'
-                results.innerHTML = html
+                results.innerHTML = renderCoachAnalysisHtml({ score, gaps })
                 analyzeBtn.textContent = 'Re-analyze'
               }
             } else {
@@ -1351,20 +1344,20 @@ function say(
                     }
                   }
                 } catch (urlError) {
-                  console.warn('mockaccino:tailor:backend-check:url-parse-error', urlError)
+                  console.warn('aicorgi:tailor:backend-check:url-parse-error', urlError)
                 }
                 
                 if (backendJobId) {
                   const backendJobKey = `li_job:${backendJobId}`
                   try {
-                    console.log('mockaccino:tailor:backend-check:start', { backendJobKey, backendJobId })
+                    console.log('aicorgi:tailor:backend-check:start', { backendJobKey, backendJobId })
                   } catch {}
                   
                   chrome.runtime.sendMessage(
                     { type: 'GET_TAILORED_RESUME', data: { jobKey: backendJobKey } },
                     (response: any) => {
                       try {
-                        console.log('mockaccino:tailor:backend-check:response', { 
+                        console.log('aicorgi:tailor:backend-check:response', { 
                           success: response?.success, 
                           found: response?.found,
                           hasContent: !!(response?.content)
@@ -1395,14 +1388,14 @@ function say(
                             const storageKey = getJobCoachKey(rec.jobUrl)
                             chrome.storage.local.set({ [storageKey]: rec })
                           } catch (storageError) {
-                            console.warn('mockaccino:tailor:backend-check:storage-error', storageError)
+                            console.warn('aicorgi:tailor:backend-check:storage-error', storageError)
                           }
                           
                           // Enable PDF button
                           pdfBtn.disabled = false
                           pdfBtn.removeAttribute('aria-disabled')
                           pdfBtn.textContent = 'Preview & Download PDF'
-                          pdfBtn.style.background = 'linear-gradient(135deg,rgba(62,57,84,.88),rgba(62,57,84,.75))'
+                          pdfBtn.style.background = COACH_EMBER_BUTTON
                           pdfBtn.style.color = '#fff'
                           pdfBtn.style.border = 'none'
                           pdfBtn.style.cursor = 'pointer'
@@ -1410,34 +1403,24 @@ function say(
                           // Show analysis results if available
                           if (rec.analysis) {
                             const { score, gaps } = rec.analysis
-                            let html = '<div style="display:flex;flex-direction:column;gap:8px">'
-                            const scoreColor = score >= 70 ? '#2fbf71' : score >= 50 ? '#f6ad55' : '#e54b4b'
-                            html += `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>AI Match Score:</strong><span style="background:${scoreColor};color:#fff;padding:4px 10px;border-radius:999px;font-weight:600;font-size:0.9em">${score}%</span></div>`
-                            html += '<div style="display:flex;align-items:center;gap:8px;padding:8px;background:rgba(47,191,113,.10);border-radius:8px;font-size:0.9em"><span>✅ <strong>Tailored resume ready!</strong> Click Preview to view.</span></div>'
-                            if (gaps && gaps.length > 0) {
-                              html += '<details style="font-size:0.92em"><summary style="cursor:pointer;color:rgba(62,57,84,.85);font-weight:600">Key Gaps</summary><ul style="margin:8px 0 0 18px">'
-                              gaps.slice(0, 5).forEach((gap: string) => html += `<li style="font-size:0.95em;color:rgba(62,57,84,.85)">${escapeCoachHtml(gap)}</li>`)
-                              html += '</ul></details>'
-                            }
-                            html += '</div>'
-                            results.innerHTML = html
+                            results.innerHTML = renderCoachAnalysisHtml({ score, gaps })
                             analyzeBtn.textContent = 'Re-analyze'
                           }
                           
-                          console.log('mockaccino:tailor:backend-check:restored', { backendJobKey })
+                          console.log('aicorgi:tailor:backend-check:restored', { backendJobKey })
                         } else {
-                          console.log('mockaccino:tailor:backend-check:not-found', { backendJobKey })
+                          console.log('aicorgi:tailor:backend-check:not-found', { backendJobKey })
                         }
                       } catch (restoreError) {
-                        console.warn('mockaccino:tailor:backend-check:restore-error', restoreError)
+                        console.warn('aicorgi:tailor:backend-check:restore-error', restoreError)
                       }
                     }
                   )
                 } else {
-                  console.log('mockaccino:tailor:backend-check:no-job-id', { jobUrl: rec.jobUrl })
+                  console.log('aicorgi:tailor:backend-check:no-job-id', { jobUrl: rec.jobUrl })
                 }
               } catch (fetchError) {
-                console.warn('mockaccino:tailor:backend-check:error', fetchError)
+                console.warn('aicorgi:tailor:backend-check:error', fetchError)
               }
             }
           } catch {}
@@ -1460,8 +1443,8 @@ function say(
                 pdfBtn.setAttribute('aria-disabled', 'true')
                 pdfBtn.textContent = 'Preview & Download PDF (disabled)'
                 pdfBtn.style.background = 'transparent'
-                pdfBtn.style.color = 'rgba(62,57,84,.70)'
-                pdfBtn.style.border = '1px dashed rgba(62,57,84,.35)'
+                pdfBtn.style.color = 'hsl(24 10% 50%)'
+                pdfBtn.style.border = '1px dashed hsl(28 45% 35% / 0.35)'
                 pdfBtn.style.cursor = 'not-allowed'
                 const staleWarning = results.querySelector('.stale-warning')
                 if (!staleWarning && rec.analysis) {
@@ -1471,7 +1454,7 @@ function say(
                   warning.style.background = 'rgba(246,173,85,.10)'
                   warning.style.borderRadius = '8px'
                   warning.style.fontSize = '0.9em'
-                  warning.style.color = 'rgba(62,57,84,.85)'
+                  warning.style.color = 'hsl(24 15% 30% / 0.90)'
                   warning.style.marginTop = '8px'
                   warning.innerHTML = '⚠️ <strong>Resume changed.</strong> Click "Re-analyze" to update your tailored version.'
                   results.appendChild(warning)
@@ -1549,7 +1532,7 @@ function say(
     const done = steps.filter(s => s.status === 'done').length
     const total = steps.length
     const headerBodyTitle = isCompleted ? `${total}/${total} done — all set` : `${done}/${total} done — next: ${Titles[step]}`
-    try { console.log('Mockaccino coach:say:header', { isCompleted, done, total, mappedLevel: mapStepsToProbability(Math.min(4, Math.max(0, done))) }) } catch {}
+    try { console.log('AICorgi coach:say:header', { isCompleted, done, total, mappedLevel: mapStepsToProbability(Math.min(4, Math.max(0, done))) }) } catch {}
 
     // Build dog bone hear-back probability indicator to replace header text
     // Mapping: 1→Low, 2–3→Medium, 4→High
@@ -1594,7 +1577,7 @@ function say(
       ;(async () => {
         try {
           const fresh = (await loadRecord()) || createNewRecord()
-          try { console.log('Mockaccino coach:reopenFactory:resume', { lastCompletedStep: fresh.lastCompletedStep, status: fresh.currentStatus }) } catch {}
+          try { console.log('AICorgi coach:reopenFactory:resume', { lastCompletedStep: fresh.lastCompletedStep, status: fresh.currentStatus }) } catch {}
           await resumeFromRecord(fresh)
         } catch {}
       })()
@@ -1612,7 +1595,7 @@ function say(
     dogSay(
       { kind: 'custom', node },
       {
-        title: rec.jobTitle && rec.companyName ? `${rec.jobTitle} at ${rec.companyName}` : (Titles[step] || 'Mockaccino Coach'),
+        title: rec.jobTitle && rec.companyName ? `${rec.jobTitle} at ${rec.companyName}` : (Titles[step] || 'AICorgi Coach'),
         bodyTitle: headerNode ? undefined : headerBodyTitle,
         bodyTitleNode: headerNode || undefined,
         actions: actionsForDogSay,
@@ -1675,7 +1658,7 @@ async function stepConsent(forceRender?: boolean): Promise<void> {
             console.log('Coach: no jobId in URL → showing guidance (no buttons)')
             dogSay(
               { kind: 'text', text: 'I can\'t find job details on this page. Try selecting a job from the list.' },
-              { ariaLive: 'polite', title: 'Mockaccino Jobs Assistant', persistAsLast: true, snapshotTag: 'assistant' }
+              { ariaLive: 'polite', title: 'AICorgi Jobs Assistant', persistAsLast: true, snapshotTag: 'assistant' }
             )
             lastGuidanceKey = key
           }
@@ -1687,7 +1670,7 @@ async function stepConsent(forceRender?: boolean): Promise<void> {
       console.log('Coach: no jobId in URL → showing guidance (no buttons)')
       dogSay(
         { kind: 'text', text: 'I can\'t find job details on this page. Try selecting a job from the list.' },
-        { ariaLive: 'polite', title: 'Mockaccino Jobs Assistant', persistAsLast: true, snapshotTag: 'assistant' }
+        { ariaLive: 'polite', title: 'AICorgi Jobs Assistant', persistAsLast: true, snapshotTag: 'assistant' }
       )
       lastGuidanceKey = key
       return
@@ -1820,9 +1803,9 @@ async function stepApply(): Promise<void> {
       const jobKey = await DogStateManager.resolveActiveJobKey(document)
       const { id, jobUrl } = resolveJobIdentityForEmit(document, jobKey)
       const meta = id ? extractJobMetaById(document, id) : extractJobMeta(document)
-      console.warn('mockaccino:dog:event:prepare', { type: 'step_completed', step: 'S1_APPLY', jobKey, jobId: id, jobUrl, title: meta.jobTitle, company: meta.companyName })
+      console.warn('aicorgi:dog:event:prepare', { type: 'step_completed', step: 'S1_APPLY', jobKey, jobId: id, jobUrl, title: meta.jobTitle, company: meta.companyName })
       await emitDogEvent({ type: 'step_completed', jobKey, jobId: id || undefined, jobUrl, title: meta.jobTitle, company: meta.companyName, payload: { step: 'S1_APPLY' } })
-      console.warn('mockaccino:dog:event:after', { type: 'step_completed', step: 'S1_APPLY' })
+      console.warn('aicorgi:dog:event:after', { type: 'step_completed', step: 'S1_APPLY' })
       try { await flushDogEvents() } catch {}
     } catch {}
     stepStrategy()
@@ -1858,29 +1841,29 @@ async function stepTailor(): Promise<void> {
 
   const timelineNode = document.querySelector('[data-step="2"] .timeline-step__content') as HTMLElement | null
   if (timelineNode) {
-    const existing = timelineNode.querySelector('.mockaccino-tailor-jd-status') as HTMLElement | null
+    const existing = timelineNode.querySelector('.aicorgi-tailor-jd-status') as HTMLElement | null
     const host = existing || document.createElement('div')
-    host.className = 'mockaccino-tailor-jd-status'
+    host.className = 'aicorgi-tailor-jd-status'
     host.textContent = jd?.text
       ? 'Job description fetched. I\'ll use it to tailor your outreach.'
       : 'Fetching job description from LinkedIn…'
     host.style.fontSize = '0.92em'
     host.style.lineHeight = '1.5'
-    host.style.color = 'rgba(62,57,84,.75)'
-    host.style.background = 'rgba(62,57,84,.05)'
+    host.style.color = 'hsl(24 15% 30% / 0.85)'
+    host.style.background = 'hsl(28 45% 35% / 0.06)'
     host.style.borderRadius = '8px'
     host.style.padding = '8px'
     if (!existing) {
       timelineNode.insertBefore(host, timelineNode.firstChild)
     }
-    const fallbackClass = 'mockaccino-tailor-jd-fallback'
+    const fallbackClass = 'aicorgi-tailor-jd-fallback'
     const existingFallback = timelineNode.querySelector(`.${fallbackClass}`) as HTMLElement | null
     if ((!jd || jd.truncated) && !existingFallback) {
       const fallback = document.createElement('div')
       fallback.className = fallbackClass
       fallback.style.fontSize = '0.85em'
-      fallback.style.color = 'rgba(62,57,84,.75)'
-      fallback.style.background = 'rgba(62,57,84,.05)'
+      fallback.style.color = 'hsl(24 15% 30% / 0.85)'
+      fallback.style.background = 'hsl(28 45% 35% / 0.06)'
       fallback.style.borderRadius = '8px'
       fallback.style.padding = '8px'
       fallback.textContent = jd
@@ -1929,9 +1912,9 @@ async function stepStrategy(): Promise<void> {
       const idInfo = getCurrentJobIdFromUrl(document)
       const id = idInfo.id
       const jobUrl = id ? `https://www.linkedin.com/jobs/view/${id}/` : window.location.href
-      console.warn('mockaccino:dog:event:prepare', { type: 'step_completed', step: 'S2_STRATEGY', jobKey, jobId: id, jobUrl, employeeRange: rec.employeeRange })
+      console.warn('aicorgi:dog:event:prepare', { type: 'step_completed', step: 'S2_STRATEGY', jobKey, jobId: id, jobUrl, employeeRange: rec.employeeRange })
       await emitDogEvent({ type: 'step_completed', jobKey, jobId: id, jobUrl, payload: { step: 'S2_STRATEGY', employeeRange: rec.employeeRange } })
-      console.warn('mockaccino:dog:event:after', { type: 'step_completed', step: 'S2_STRATEGY' })
+      console.warn('aicorgi:dog:event:after', { type: 'step_completed', step: 'S2_STRATEGY' })
       try {
         const cur = await DogStateManager.get()
         const coach = (cur.jobs?.[jobKey]?.coach || {}) as any
@@ -1948,7 +1931,7 @@ async function stepStrategy(): Promise<void> {
         ;(window as any).__s2DedupeLogged = (window as any).__s2DedupeLogged || new Set<string>()
         const logged: Set<string> = (window as any).__s2DedupeLogged
         if (!logged.has(jobKey)) {
-          logger.debug('mockaccino:dog:dedupe', { step: 'S2_STRATEGY', jobKey })
+          logger.debug('aicorgi:dog:dedupe', { step: 'S2_STRATEGY', jobKey })
           logged.add(jobKey)
         }
       } catch {}
@@ -1980,7 +1963,7 @@ async function stepStrategy(): Promise<void> {
             const peopleKey = DogStateManager.computePeopleKey(document)
             if (peopleKey) {
               await DogStateManager.mapPeopleToJob(peopleKey, jobKey)
-              try { if ((window as any).__mockaccinoDebug || localStorage.getItem('mockaccino_debug') === '1') console.log('🤖 Coach alias.precreate', { peopleKey, jobKey }) } catch {}
+              try { if ((window as any).__aicorgiDebug || localStorage.getItem('aicorgi_debug') === '1') console.log('🤖 Coach alias.precreate', { peopleKey, jobKey }) } catch {}
             }
           } catch {}
       window.open(url, '_blank')
@@ -2263,11 +2246,11 @@ export function mountJobsCoach(): void {
           const canonicalKey = getJobCoachKey(getCurrentJobUrl())
           const touched = keys.some(k => k === canonicalKey)
           try {
-            console.log('Mockaccino coach:onChanged:touch', { area, changedKeys: keys, canonicalKey })
+            console.log('AICorgi coach:onChanged:touch', { area, changedKeys: keys, canonicalKey })
             keys.forEach((k) => {
               const ch: any = (changes as any)[k]
               if (ch && k === canonicalKey) {
-                console.log('Mockaccino coach:onChanged:newVal', { key: k, old: ch.oldValue?.updatedAt, new: ch.newValue?.updatedAt, step: ch.newValue?.lastCompletedStep, status: ch.newValue?.currentStatus })
+                console.log('AICorgi coach:onChanged:newVal', { key: k, old: ch.oldValue?.updatedAt, new: ch.newValue?.updatedAt, step: ch.newValue?.lastCompletedStep, status: ch.newValue?.currentStatus })
               }
             })
           } catch {}
@@ -2276,7 +2259,7 @@ export function mountJobsCoach(): void {
             const ch: any = (changes as any)[canonicalKey]
             const newAt = ch?.newValue?.updatedAt || null
             if (lastSeenUpdatedAt && newAt && newAt <= lastSeenUpdatedAt) {
-              console.log('Mockaccino coach:onChanged:dedupe', { canonicalKey, newAt, lastSeenUpdatedAt })
+              console.log('AICorgi coach:onChanged:dedupe', { canonicalKey, newAt, lastSeenUpdatedAt })
               return
             }
             if (newAt) lastSeenUpdatedAt = newAt
@@ -2286,16 +2269,16 @@ export function mountJobsCoach(): void {
             try {
               // Skip resume if we're currently navigating back (prevents storage listener from overriding back navigation)
               if (isNavigatingBack) {
-                console.log('Mockaccino coach:onChanged:skip resume (isNavigatingBack=true)', { canonicalKey })
+                console.log('AICorgi coach:onChanged:skip resume (isNavigatingBack=true)', { canonicalKey })
                 return
               }
               const rec = (await loadRecord()) || createNewRecord()
-              try { console.log('Mockaccino coach:onChanged:refresh:calling resumeFromRecord', { lastCompletedStep: rec?.lastCompletedStep, status: rec?.currentStatus }) } catch {}
+              try { console.log('AICorgi coach:onChanged:refresh:calling resumeFromRecord', { lastCompletedStep: rec?.lastCompletedStep, status: rec?.currentStatus }) } catch {}
               await resumeFromRecord(rec)
             } catch {}
           }, 500) as unknown as number
         })
-        try { console.log('Mockaccino coach:onChanged:listener:registered', { page: 'jobs' }) } catch {}
+        try { console.log('AICorgi coach:onChanged:listener:registered', { page: 'jobs' }) } catch {}
       } catch {}
     } else if (window.location.pathname.includes('/company/') && window.location.pathname.includes('/people')) {
       try { console.log('🤖 Coach: mount at Company People page → resume from S4') } catch {}
@@ -2323,11 +2306,11 @@ export function mountJobsCoach(): void {
           const canonicalKey = getJobCoachKey(getCurrentJobUrl())
           const touched = keys.some(k => k === canonicalKey)
           try {
-            console.log('mockaccino:coach-sync onChanged', { area, keys })
+            console.log('aicorgi:coach-sync onChanged', { area, keys })
             keys.forEach((k) => {
               const ch: any = (changes as any)[k]
               if (ch && k === canonicalKey) {
-                console.log('mockaccino:coach-sync change', { key: k, old: ch.oldValue?.updatedAt, new: ch.newValue?.updatedAt, step: ch.newValue?.lastCompletedStep })
+                console.log('aicorgi:coach-sync change', { key: k, old: ch.oldValue?.updatedAt, new: ch.newValue?.updatedAt, step: ch.newValue?.lastCompletedStep })
               }
             })
           } catch {}
@@ -2336,7 +2319,7 @@ export function mountJobsCoach(): void {
             const ch: any = (changes as any)[canonicalKey]
             const newAt = ch?.newValue?.updatedAt || null
             if (lastSeenUpdatedAt && newAt && newAt <= lastSeenUpdatedAt) {
-              console.log('mockaccino:coach-sync dedupe', { canonicalKey, newAt, lastSeenUpdatedAt })
+              console.log('aicorgi:coach-sync dedupe', { canonicalKey, newAt, lastSeenUpdatedAt })
               return
             }
             if (newAt) lastSeenUpdatedAt = newAt
@@ -2346,23 +2329,23 @@ export function mountJobsCoach(): void {
             try {
               // Skip resume if we're currently navigating back (prevents storage listener from overriding back navigation)
               if (isNavigatingBack) {
-                console.log('mockaccino:coach-sync:skip resume (isNavigatingBack=true)', { canonicalKey })
+                console.log('aicorgi:coach-sync:skip resume (isNavigatingBack=true)', { canonicalKey })
                 return
               }
               const rec = (await loadRecord()) || createNewRecord()
-              try { console.log('mockaccino:coach-sync refresh', { lastCompletedStep: rec?.lastCompletedStep, status: rec?.currentStatus }) } catch {}
+              try { console.log('aicorgi:coach-sync refresh', { lastCompletedStep: rec?.lastCompletedStep, status: rec?.currentStatus }) } catch {}
               await resumeFromRecord(rec)
             } catch {}
           }, 500) as unknown as number
         })
-        try { console.log('mockaccino:coach-sync listener:registered', { page: 'people' }) } catch {}
+        try { console.log('aicorgi:coach-sync listener:registered', { page: 'people' }) } catch {}
       } catch {}
     } else if (window.location.pathname.includes('/in/')) {
       try { console.log('🤖 Coach: mount at Profile page → coach flow ends at S4') } catch {}
       setCoachActive(false)
     }
   } catch (e) {
-    console.warn('Mockaccino: Jobs coach failed to mount', e)
+    console.warn('AICorgi: Jobs coach failed to mount', e)
   }
 }
 
@@ -2381,7 +2364,7 @@ function scheduleJobDescriptionExtraction(reason: string, delay = 200): void {
           lastJobDescription = payload.text
           rec.jobDescription = payload
           await saveRecord(rec)
-          try { console.log('mockaccino:jd:extraction:update', { reason, length: payload.text.length, truncated: payload.truncated }) } catch {}
+          try { console.log('aicorgi:jd:extraction:update', { reason, length: payload.text.length, truncated: payload.truncated }) } catch {}
           await DogStateManager.updateJob(await DogStateManager.resolveActiveJobKey(document), {
             jobDescription: payload
           })
@@ -2391,14 +2374,14 @@ function scheduleJobDescriptionExtraction(reason: string, delay = 200): void {
         lastJobDescription = null
         rec.jobDescription = undefined
         await saveRecord(rec)
-        try { console.log('mockaccino:jd:extraction:fallback', { reason }) } catch {}
+        try { console.log('aicorgi:jd:extraction:fallback', { reason }) } catch {}
       }
       // Skip resume if we're currently navigating back (prevents job description extraction from overriding back navigation)
       if (!isNavigatingBack) {
         await resumeFromRecord(rec)
       }
     } catch (error) {
-      console.warn('mockaccino:jd:extraction:exception', error)
+      console.warn('aicorgi:jd:extraction:exception', error)
     }
   }, delay)
 }
@@ -2418,7 +2401,7 @@ function startJobDescriptionWatcher(): void {
     })
     jdObserver.observe(detail, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'aria-expanded', 'data-test-jobs-description__content', 'data-test-description'] })
   } catch (error) {
-    console.warn('mockaccino:jd:watcher:error', error)
+    console.warn('aicorgi:jd:watcher:error', error)
   }
 }
 

@@ -12,10 +12,10 @@ function isRuntimeDebugEnabled(): boolean {
     // This is safe in content scripts and extension pages. For service worker,
     // localStorage is not available, so the try/catch will return false there.
     if (typeof window !== 'undefined') {
-      const flag = (window as any).__mockaccinoDebug
+      const flag = (window as any).__aicorgiDebug
       if (flag === true) return true
       try {
-        const ls = window.localStorage?.getItem?.('mockaccino_debug')
+        const ls = window.localStorage?.getItem?.('aicorgi_debug')
         if (ls === '1') return true
       } catch {}
     }

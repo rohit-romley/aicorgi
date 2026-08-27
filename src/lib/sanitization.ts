@@ -1,5 +1,5 @@
 /**
- * Input sanitization and validation utilities for Mockaccino Chrome Extension
+ * Input sanitization and validation utilities for AICorgi Chrome Extension
  * Provides secure handling of user-generated content and external data
  */
 

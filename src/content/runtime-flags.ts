@@ -2,18 +2,18 @@
 
 declare global {
   interface Window {
-    __mockaccinoCoachActive?: boolean
+    __aicorgiCoachActive?: boolean
   }
 }
 
 export function isCoachActive(): boolean {
-  try { return !!(window as any).__mockaccinoCoachActive } catch { return false }
+  try { return !!(window as any).__aicorgiCoachActive } catch { return false }
 }
 
 export function setCoachActive(active: boolean): void {
   try {
-    ;(window as any).__mockaccinoCoachActive = !!active
-    const ev = new CustomEvent('mockaccino:coach-active', { detail: { active: !!active } })
+    ;(window as any).__aicorgiCoachActive = !!active
+    const ev = new CustomEvent('aicorgi:coach-active', { detail: { active: !!active } })
     window.dispatchEvent(ev)
   } catch {}
 }

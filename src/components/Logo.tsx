@@ -13,7 +13,7 @@ export function Logo({ size = 32, className }: LogoProps): JSX.Element {
       alt="AICorgi"
       width={size}
       height={size}
-      className={cn('shrink-0 rounded-md', className)}
+      className={cn('shrink-0 rounded-xl', className)}
     />
   )
 }

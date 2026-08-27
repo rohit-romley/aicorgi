@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Check, FileText, Loader2, Save } from 'lucide-react'
+import { GlassChip } from '@/components/GlassChip'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useToast } from '@/components/ui/toast'
@@ -73,7 +74,7 @@ export function ResumeTab(): JSX.Element {
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-coffee-brand-crema">
+            <div className="ember-icon-tile p-2">
               <FileText className="h-5 w-5 text-coffee-brand-mocha" />
             </div>
             <div>
@@ -84,11 +85,15 @@ export function ResumeTab(): JSX.Element {
             </div>
           </div>
           {lastSaved ? (
-            <div className="flex items-center gap-1.5 text-sm text-coffee-text-tertiary">
-              <Check className="h-4 w-4 text-coffee-feedback-success" />
-              <span>Saved {lastSaved.toLocaleTimeString()}</span>
-            </div>
-          ) : null}
+            <GlassChip tone="leaf">
+              <Check className="h-3 w-3" />
+              Saved {lastSaved.toLocaleTimeString()}
+            </GlassChip>
+          ) : rawText.trim() ? (
+            <GlassChip tone="leaf">On this computer</GlassChip>
+          ) : (
+            <GlassChip tone="neutral">Paste to begin</GlassChip>
+          )}
         </div>
       </CardHeader>
       <CardContent className="flex-1 flex flex-col gap-4">
@@ -97,13 +102,14 @@ export function ResumeTab(): JSX.Element {
           onChange={(event) => setRawText(event.target.value)}
           placeholder="Paste your resume here..."
           aria-label="Resume plain text"
-          className="w-full p-4 border rounded-lg font-mono text-sm bg-coffee-surface-secondary text-coffee-text-primary placeholder:text-coffee-text-tertiary focus:outline-none focus:ring-2 focus:ring-coffee-interactive-focus resize-none"
+          className="ember-field w-full p-4 font-mono text-sm resize-none"
           style={{ minHeight: '500px' }}
         />
-        <div className="flex items-center justify-between border-t border-coffee-surface-tertiary pt-4">
-          <div className="flex items-center gap-4 text-sm text-coffee-text-tertiary">
-            <span>{wordCount.toLocaleString()} words</span>
-            <span>{charCount.toLocaleString()} characters</span>
+        <hr className="fade-rule" />
+        <div className="flex items-center justify-between pt-1">
+          <div className="flex items-center gap-2">
+            <GlassChip tone="neutral">{wordCount.toLocaleString()} words</GlassChip>
+            <GlassChip tone="neutral">{charCount.toLocaleString()} characters</GlassChip>
           </div>
           <Button onClick={saveRawText} disabled={!rawTextDirty || saving} className="min-w-[120px]">
             {saving ? (

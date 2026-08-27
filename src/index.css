@@ -75,12 +75,12 @@
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     
-    /* Mockaccino Brand Variables */
+    /* AICorgi Brand Variables */
     --brand-primary: 30 54% 35%;      /* Coffee brown #8B5A2B */
     --brand-secondary: 44 63% 85%;    /* Cream #F4E4C1 */
     --brand-accent: 30 71% 45%;       /* Warm amber #D4840F */
     
-    /* Mockaccino Extended Brand Colors */
+    /* AICorgi Extended Brand Colors */
     --brand-cream-light: 44 63% 90%;      /* Light cream variant #F8F0D4 */
     --brand-brown-light: 30 54% 50%;      /* Light brown variant */
     --brand-amber-light: 30 71% 65%;      /* Light amber variant */
@@ -184,6 +184,7 @@
     --coffee-brand-teal: 175 58% 42%;        /* Teal Mug */
     --coffee-brand-copper: 29 57% 46%;       /* Copper Kettle */
     --coffee-brand-slate: 206 17% 22%;       /* Slate Chalkboard */
+    --coffee-ember: 24 68% 57%;              /* #dd8448 caramel ember */
     
     /* Surface colors */
     --coffee-surface-primary: 36 70% 98%;    /* Main background */
@@ -268,7 +269,7 @@
     --clean-green-text: 138 76% 85%;
     --clean-green-border: 142 76% 40%;
     
-    /* Mockaccino Brand Variables - Dark Mode */
+    /* AICorgi Brand Variables - Dark Mode */
     --brand-primary: 30 54% 45%;      /* Lighter coffee brown for dark mode */
     --brand-secondary: 44 45% 75%;    /* Muted cream for dark mode */
     --brand-accent: 30 71% 55%;       /* Brighter amber for dark mode */
@@ -334,7 +335,8 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-coffee-text-primary;
+    background: hsl(var(--coffee-surface-primary));
   }
 }
 
@@ -737,4 +739,223 @@ body.seasonal-fall-active::before {
 @media (prefers-reduced-motion: reduce) {
   .animate-wag { animation: none !important; }
   .react-joyride__tooltip { animation: none !important; }
+}
+
+/* Caramel ember chrome — coffee-tinted glow, glass, and page atmosphere */
+.ember-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  color: hsl(var(--coffee-text-primary));
+  background:
+    radial-gradient(1100px 520px at 8% -8%, hsl(var(--coffee-brand-cinnamon) / 0.36), transparent 58%),
+    radial-gradient(900px 460px at 96% 2%, hsl(var(--coffee-ember) / 0.28), transparent 54%),
+    radial-gradient(720px 380px at 50% 108%, hsl(var(--coffee-brand-caramel) / 0.20), transparent 62%),
+    hsl(36 55% 94%);
+}
+
+.ember-page::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.28;
+  background-image: radial-gradient(circle at 20% 18%, hsl(var(--coffee-brand-copper) / 0.10) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+.ember-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ember-title {
+  background: linear-gradient(120deg, hsl(var(--coffee-brand-espresso)), hsl(var(--coffee-ember)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ember-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 0;
+  background:
+    linear-gradient(-30deg, hsl(var(--coffee-ember) / 0.10), transparent 42%, hsl(var(--coffee-ember) / 0.08)),
+    hsl(var(--coffee-surface-elevated));
+  box-shadow:
+    0 0 0 1.5px hsl(var(--coffee-ember) / 0.48),
+    0 14px 36px hsl(24 45% 22% / 0.10),
+    0 0 48px hsl(var(--coffee-ember) / 0.28);
+}
+
+.ember-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    150deg,
+    hsl(var(--coffee-ember) / 0.98) 6%,
+    hsl(var(--coffee-brand-cinnamon) / 0.35) 34%,
+    hsl(var(--coffee-brand-caramel) / 0.18) 62%,
+    hsl(var(--coffee-ember) / 0.88) 94%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.ember-card:hover {
+  box-shadow:
+    0 0 0 1.5px hsl(var(--coffee-ember) / 0.62),
+    0 18px 40px hsl(24 45% 22% / 0.12),
+    0 0 56px hsl(var(--coffee-ember) / 0.36);
+}
+
+.ember-icon-tile {
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: hsl(var(--coffee-brand-crema));
+  box-shadow:
+    0 0 0 1.5px hsl(var(--coffee-ember) / 0.50),
+    0 0 22px hsl(var(--coffee-ember) / 0.28);
+}
+
+.ember-btn {
+  background: linear-gradient(135deg, hsl(var(--coffee-brand-mocha)), hsl(var(--coffee-ember)));
+  color: hsl(var(--coffee-text-inverted));
+  box-shadow: 0 8px 20px hsl(var(--coffee-ember) / 0.36);
+}
+
+.ember-btn:hover {
+  background: linear-gradient(135deg, hsl(var(--coffee-brand-copper)), hsl(var(--coffee-brand-cinnamon)));
+}
+
+.ember-btn-outline {
+  position: relative;
+  background:
+    radial-gradient(47% 50% at 50% 88%, rgba(255, 255, 255, 0.35) 0%, transparent 100%),
+    hsl(var(--coffee-surface-elevated));
+  color: hsl(var(--coffee-interactive-primary));
+  box-shadow: 0 0 0 1px hsl(var(--coffee-ember) / 0.28);
+}
+
+.ember-btn-outline:hover {
+  background: hsl(var(--coffee-surface-secondary));
+  color: hsl(var(--coffee-text-primary));
+  box-shadow: 0 0 0 1px hsl(var(--coffee-ember) / 0.45), 0 0 16px hsl(var(--coffee-ember) / 0.16);
+}
+
+.ember-field {
+  border-color: hsl(var(--coffee-ember) / 0.28) !important;
+  background: hsl(var(--coffee-surface-secondary)) !important;
+  color: hsl(var(--coffee-text-primary)) !important;
+  border-radius: 14px !important;
+}
+
+.ember-field:focus,
+.ember-field:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 2px hsl(var(--coffee-surface-elevated)), 0 0 0 4px hsl(var(--coffee-ember) / 0.45) !important;
+}
+
+.ember-tabs {
+  height: auto !important;
+  padding: 6px !important;
+  border-radius: 16px !important;
+  background: hsl(var(--coffee-surface-secondary) / 0.92) !important;
+  color: hsl(var(--coffee-text-secondary)) !important;
+  box-shadow: 0 0 0 1.5px hsl(var(--coffee-ember) / 0.28), 0 8px 24px hsl(24 45% 22% / 0.06);
+}
+
+.ember-tab {
+  border-radius: 12px !important;
+  color: hsl(var(--coffee-text-secondary)) !important;
+}
+
+.ember-tab[data-state='active'] {
+  background: hsl(var(--coffee-surface-elevated)) !important;
+  color: hsl(var(--coffee-text-primary)) !important;
+  box-shadow:
+    0 0 0 1.5px hsl(var(--coffee-ember) / 0.55),
+    0 0 20px hsl(var(--coffee-ember) / 0.24) !important;
+}
+
+.fade-rule {
+  border: none;
+  height: 1px;
+  background-color: hsl(var(--coffee-text-primary));
+  opacity: 0.12;
+  -webkit-mask-image: linear-gradient(to right, transparent, black, transparent);
+  mask-image: linear-gradient(to right, transparent, black, transparent);
+}
+
+.glass-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--coffee-text-secondary));
+  background:
+    radial-gradient(47% 50% at 50% 88%, rgba(255, 255, 255, 0.45) 0%, transparent 100%),
+    hsl(var(--coffee-surface-elevated) / 0.72);
+}
+
+.glass-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    150deg,
+    hsl(var(--coffee-ember) / 0.90) 10%,
+    hsl(var(--coffee-ember) / 0.18) 32%,
+    hsl(var(--coffee-ember) / 0.16) 66%,
+    hsl(var(--coffee-ember) / 0.75) 90%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.glass-chip--caramel {
+  color: hsl(var(--coffee-brand-copper));
+}
+
+.glass-chip--leaf {
+  color: hsl(var(--coffee-feedback-success));
+}
+
+.glass-chip--cascara {
+  color: hsl(var(--coffee-brand-cascara));
+}
+
+.glass-chip--wash {
+  color: hsl(var(--coffee-feedback-info));
+}
+
+.glass-chip--neutral {
+  color: hsl(var(--coffee-text-tertiary));
+}
+
+.ember-popup {
+  min-height: 0;
+  background:
+    radial-gradient(280px 160px at 0% 0%, hsl(var(--coffee-ember) / 0.18), transparent 70%),
+    hsl(var(--coffee-surface-primary));
 }

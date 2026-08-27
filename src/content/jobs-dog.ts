@@ -11,7 +11,7 @@ import { JOBS_COACH_ENABLED } from './runtime-flags'
 import { requestCoachResume } from './coach-bridge'
 import DogStateManager from '@/lib/dog-state'
 import { extractJobMeta, getCurrentJobIdFromUrl } from '@/lib/linkedin-extraction'
-import { JOBS_DOG_HOST_ID, LEGACY_JOBS_DOG_HOST_ID, replaceDogHost } from '@/lib/dog-hosts'
+import { JOBS_DOG_HOST_ID, replaceDogHost } from '@/lib/dog-hosts'
 // import { emitDogEvent } from '@/lib/dog-analytics'
 import logger from '@/lib/logger'
 // Coach is disabled; dog relies solely on freshness
@@ -42,8 +42,8 @@ export function mountJobsDog(): void {
   try {
     const onSearch = isJobsSearchPage()
     const onView = isJobsViewPage()
-    let ilog = (...args: any[]) => { try { if ((window as any).__mockaccinoDebug || localStorage.getItem('mockaccino_debug') === '1') logger.log('🐶 JDog', ...args) } catch {} }
-    logger.log('mockaccino:jdog mount:start', { onSearch, onView, href: location.href })
+    let ilog = (...args: any[]) => { try { if ((window as any).__aicorgiDebug || localStorage.getItem('aicorgi_debug') === '1') logger.log('🐶 JDog', ...args) } catch {} }
+    logger.log('aicorgi:jdog mount:start', { onSearch, onView, href: location.href })
     if (!onSearch && !onView) return
     if (jobsDogMounted) {
       const existing = document.getElementById(HOST_ID)
@@ -51,7 +51,7 @@ export function mountJobsDog(): void {
       return
     }
 
-    const host = replaceDogHost(HOST_ID, [LEGACY_JOBS_DOG_HOST_ID])
+    const host = replaceDogHost(HOST_ID)
     host.style.position = 'fixed'
     host.style.right = '24px'
     host.style.bottom = '64px'
@@ -62,21 +62,21 @@ export function mountJobsDog(): void {
     const shadow = host.attachShadow({ mode: 'open' })
     setDogScope(shadow)
     const instanceId = Math.random().toString(36).slice(2, 6).toUpperCase()
-    ilog = (...args: any[]) => { try { if ((window as any).__mockaccinoDebug || localStorage.getItem('mockaccino_debug') === '1') logger.log(`🐶 JDog#${instanceId}`, ...args) } catch {} }
-    logger.log('mockaccino:jdog mount:shadow', { instanceId })
-    ;(window as any).__mockaccinoDumpDog = async () => { try { const s = await DogStateManager.get(); logger.log({ dogState: s, now: Date.now() }) } catch (e) { logger.log('dumpDog error', e) } }
-    ;(window as any).__mockaccinoSetVisible = async (v: boolean) => { try { await DogStateManager.setVisible(!!v); logger.log('setVisible ok', v) } catch (e) { logger.log('setVisible error', e) } }
+    ilog = (...args: any[]) => { try { if ((window as any).__aicorgiDebug || localStorage.getItem('aicorgi_debug') === '1') logger.log(`🐶 JDog#${instanceId}`, ...args) } catch {} }
+    logger.log('aicorgi:jdog mount:shadow', { instanceId })
+    ;(window as any).__aicorgiDumpDog = async () => { try { const s = await DogStateManager.get(); logger.log({ dogState: s, now: Date.now() }) } catch (e) { logger.log('dumpDog error', e) } }
+    ;(window as any).__aicorgiSetVisible = async (v: boolean) => { try { await DogStateManager.setVisible(!!v); logger.log('setVisible ok', v) } catch (e) { logger.log('setVisible error', e) } }
 
     // Inject tokens first so variables exist for all subsequent styles
     const tokenEl = document.createElement('style')
     tokenEl.textContent = tokensCss
     shadow.appendChild(tokenEl)
-    logger.log('mockaccino:jdog mount:tokensInjected')
+    logger.log('aicorgi:jdog mount:tokensInjected')
 
     const styleEl = document.createElement('style')
     styleEl.textContent = dogCss
     shadow.appendChild(styleEl)
-    logger.log('mockaccino:jdog mount:dogCssInjected')
+    logger.log('aicorgi:jdog mount:dogCssInjected')
 
     const container = document.createElement('div')
     container.id = 'dog-container'
@@ -124,7 +124,7 @@ export function mountJobsDog(): void {
     `
     container.appendChild(corgi)
     shadow.appendChild(container)
-    logger.log('mockaccino:jdog mount:containerAppended')
+    logger.log('aicorgi:jdog mount:containerAppended')
 
     // Debounced updater to read current job posted time and speak status
     let lastSpokenForUrl: string | null = null
@@ -179,7 +179,7 @@ export function mountJobsDog(): void {
     }
 
     const speakForCurrentJob = async () => {
-      if (JOBS_COACH_ENABLED) { try { logger.log('mockaccino:jdog freshness:retired') } catch {}; return }
+      if (JOBS_COACH_ENABLED) { try { logger.log('aicorgi:jdog freshness:retired') } catch {}; return }
       const sel = hasSelectedJob(document)
       const jobKey = await DogStateManager.resolveActiveJobKey(document)
       const urlKey = jobKey + '|' + (sel.jobId ? `jid:${sel.jobId}` : getSelectionSignature())
@@ -195,7 +195,7 @@ export function mountJobsDog(): void {
         if (!selInfo.selected) {
           dogSay(
             { kind: 'text', text: 'I can\'t find job details on this page. Try selecting a job from the list.' },
-            { ariaLive: 'polite', title: 'Mockaccino Jobs Assistant' }
+            { ariaLive: 'polite', title: 'AICorgi Jobs Assistant' }
           )
           lastSpokenForUrl = urlKey
           resetRetry()
@@ -203,7 +203,7 @@ export function mountJobsDog(): void {
           // Selected by URL/left-rail but details not resolved yet → transient loading
           dogSay(
             { kind: 'text', text: 'Loading job details…' },
-            { ariaLive: 'polite', title: 'Mockaccino Jobs Assistant' }
+            { ariaLive: 'polite', title: 'AICorgi Jobs Assistant' }
           )
           // Do NOT cache urlKey for loading; allow retries
           if (retryCount < MAX_RETRY) {
@@ -211,7 +211,7 @@ export function mountJobsDog(): void {
           } else {
             dogSay(
               { kind: 'text', text: 'Job selected, but LinkedIn hasn\'t exposed posted time yet. I\'ll keep watching…' },
-              { ariaLive: 'polite', title: 'Mockaccino Jobs Assistant' }
+              { ariaLive: 'polite', title: 'AICorgi Jobs Assistant' }
             )
             // Cache once we fall back to neutral so we don't spam; mutations will reset
             lastSpokenForUrl = urlKey
@@ -225,7 +225,7 @@ export function mountJobsDog(): void {
       if (category === 'unknown') return
 
       // Freshness bubble retired; coach owns user guidance
-      try { logger.log('mockaccino:jdog freshness:retired:skip-bubble', { category }) } catch {}
+      try { logger.log('aicorgi:jdog freshness:retired:skip-bubble', { category }) } catch {}
       lastSpokenForUrl = urlKey
       resetRetry()
       ilog('state.persist', { jobKey, lastSpokenKey: urlKey })
@@ -316,46 +316,46 @@ export function mountJobsDog(): void {
     })
 
     // Prime audio on first gesture
-    shadow.addEventListener('pointerdown', () => { try { logger.log('mockaccino:jdog prime:pointerdown') } catch {}; initBark() }, { once: true } as any)
+    shadow.addEventListener('pointerdown', () => { try { logger.log('aicorgi:jdog prime:pointerdown') } catch {}; initBark() }, { once: true } as any)
 
     corgi.addEventListener('click', (ev) => {
-      try { logger.log('mockaccino:jdog click:start') } catch {}
+      try { logger.log('aicorgi:jdog click:start') } catch {}
       try {
         const target = ev.target as Element
-        if (target && target.closest('.bubble')) { logger.log('mockaccino:jdog click:skip:insideBubble'); return }
+        if (target && target.closest('.bubble')) { logger.log('aicorgi:jdog click:skip:insideBubble'); return }
       } catch {}
-      try { logger.log('mockaccino:jdog click:bark:call') } catch {}
+      try { logger.log('aicorgi:jdog click:bark:call') } catch {}
       bark()
-      try { logger.log('mockaccino:jdog barkLines:emit') } catch {}
+      try { logger.log('aicorgi:jdog barkLines:emit') } catch {}
       emitBarkLines()
 
       // If a bubble is already visible, no-op per requirement
       const visible = isBubbleVisible()
-      try { logger.log('mockaccino:jdog click:bubble', { visible }) } catch {}
+      try { logger.log('aicorgi:jdog click:bubble', { visible }) } catch {}
       if (visible) return
 
       // Try to reopen a hidden bubble first (soft hide)
-      try { logger.log('mockaccino:jdog click:reopenHidden:attempt') } catch {}
+      try { logger.log('aicorgi:jdog click:reopenHidden:attempt') } catch {}
       if (reopenHiddenBubble()) return
 
       // Try to reopen the last bubble if available
       const reopened = showLastBubble()
-      try { logger.log('mockaccino:jdog click:showLastBubble', { reopened }) } catch {}
+      try { logger.log('aicorgi:jdog click:showLastBubble', { reopened }) } catch {}
       if (reopened) return
 
       // Under coach, reopen or start the plan instead of the old assistant fallback
       if (JOBS_COACH_ENABLED) {
-        try { logger.log('mockaccino:jdog click:resume-coach') } catch {}
+        try { logger.log('aicorgi:jdog click:resume-coach') } catch {}
         requestCoachResume()
         return
       }
 
       // Otherwise only show assistant message if no job info found (do not persist as last)
       if (shouldShowAssistantMessage()) {
-        try { logger.log('mockaccino:jdog click:fallback:assistant') } catch {}
+        try { logger.log('aicorgi:jdog click:fallback:assistant') } catch {}
         dogSay(
           { kind: 'text', text: 'I can\'t find job details on this page. Try selecting a job from the list.' },
-          { ariaLive: 'polite', title: 'Mockaccino Jobs Assistant', persistAsLast: false, snapshotTag: 'assistant' }
+          { ariaLive: 'polite', title: 'AICorgi Jobs Assistant', persistAsLast: false, snapshotTag: 'assistant' }
         )
       }
       // If job found, let existing freshness coaching handle it via scheduleSpeak
@@ -412,7 +412,7 @@ export function mountJobsDog(): void {
     } catch {}
   } catch (e) {
     // fail-safe: do not crash the page
-    console.warn('Mockaccino: Failed to mount jobs dog', e)
+    console.warn('AICorgi: Failed to mount jobs dog', e)
   }
 }
 
