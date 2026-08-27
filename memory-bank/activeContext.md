@@ -10,4 +10,6 @@ LinkedIn highlights use `rough-notation` (`src/content/linkedin-annotate.ts`): s
 
 Hackathon judging defense is in `HACKATHON.md` (criteria → code) and linked from `README.md`. Submission shots: resume, applications, tailored viewer, popup, LinkedIn coach.
 
+Coach bubble missing on LinkedIn search-results: hashed UI has no `h1` / old card selectors, so meta lookup failed and `dogSay` never ran. Fix: parse `document.title` (`Title | Company | LinkedIn`), also `jobId` / selected-card ids, drop leftover `*-jobs-dog-host`, recover shadow scope. Verified on live Clio job: plan bubble titled “Staff Software Developer at Clio”.
+
 Next: `GEMINI_API_KEY` on the Supabase project for real Gemini tailoring. Form-fill and auto-submit remain later.

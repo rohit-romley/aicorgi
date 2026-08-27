@@ -1799,6 +1799,15 @@ async function stepConsent(forceRender?: boolean): Promise<void> {
   if (!finalValid) {
     console.log('❌ Coach deferring to assistant - insufficient job data')
     setCoachActive(false)
+    dogSay(
+      {
+        kind: 'text',
+        text: consentRetryCount < MAX_CONSENT_RETRIES
+          ? 'Loading job details…'
+          : 'I can see the listing. Click me if the plan does not appear, or pick the job again.',
+      },
+      { ariaLive: 'polite', title: 'AICorgi Jobs Assistant', persistAsLast: false, snapshotTag: 'assistant' }
+    )
     if (consentRetryCount < MAX_CONSENT_RETRIES) {
       consentRetryCount += 1
       if (consentRetryId) clearTimeout(consentRetryId)

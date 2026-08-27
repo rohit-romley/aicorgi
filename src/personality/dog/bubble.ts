@@ -2,8 +2,9 @@
 // This is adapted from the standalone Lottie-dog repo to work within
 // our extension by scoping DOM queries via the shadow root.
 
+import { COMPANY_DOG_HOST_ID, JOBS_DOG_HOST_ID } from '@/lib/dog-hosts'
 import { isAssignableResourceUrl } from '@/lib/extension-url'
-import { q } from './scope'
+import { q, setDogScope } from './scope'
 import logger from '@/lib/logger'
 
 export type BubbleContent =
@@ -146,7 +147,17 @@ function recalcBubbleDimensions(b: HTMLElement): void {
   applyVerticalMaxHeight(b)
 }
 
+function recoverDogScope(): void {
+  const host = document.getElementById(JOBS_DOG_HOST_ID)
+    || document.getElementById(COMPANY_DOG_HOST_ID)
+  const root = host && host.shadowRoot
+  if (root) setDogScope(root)
+}
+
 function getCorgiHeadElement(): HTMLElement | null {
+  const existing = q('.corgi .head')
+  if (existing) return existing
+  recoverDogScope()
   return q('.corgi .head')
 }
 

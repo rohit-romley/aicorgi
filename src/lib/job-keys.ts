@@ -20,7 +20,7 @@ export function extractLinkedInJobId(jobKeyOrUrl: string): string | null {
   try {
     const origin = 'https://www.linkedin.com'
     const url = new URL(trimmed, origin)
-    const queryId = url.searchParams.get('currentJobId')
+    const queryId = url.searchParams.get('currentJobId') || url.searchParams.get('jobId')
     if (queryId && /^\d+$/.test(queryId)) return queryId
     const path = url.pathname.match(/\/jobs\/view\/(\d+)/)
     if (path && path[1]) return path[1]

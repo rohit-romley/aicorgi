@@ -683,6 +683,19 @@ export function findEmailsInContactInfo(doc: Document): string[] {
 }
 
 // --- Job metadata extraction (title/company) ---
+function metaFromDocumentTitle(doc: Document): { jobTitle?: string; companyName?: string } {
+  const raw = (doc.title || '').replace(/\s*\|\s*LinkedIn\s*$/i, '').trim()
+  if (!raw) return {}
+  const parts = raw.split(/\s*\|\s*/).map((part) => part.trim()).filter(Boolean)
+  if (parts.length >= 2) {
+    return { jobTitle: parts[0], companyName: parts[1] }
+  }
+  if (parts[0] && /\b(job|engineer|manager|lead|director|designer|developer|analyst)\b/i.test(parts[0])) {
+    return { jobTitle: parts[0] }
+  }
+  return {}
+}
+
 export function extractJobMeta(doc: Document): { jobTitle?: string; companyName?: string } {
   const text = (el: Element | null | undefined): string => (el?.textContent || '').replace(/\s+/g, ' ').trim()
   
@@ -704,12 +717,21 @@ export function extractJobMeta(doc: Document): { jobTitle?: string; companyName?
   const result: { jobTitle?: string; companyName?: string } = {}
   try {
     // 1) Detail view (primary when open)
-    const detailRoot = doc.querySelector('[data-testid="job-details-jobs-unified-top-card__primary-description"], [class*="job-details-jobs-unified-top-card__primary-description"], .jobs-unified-top-card') as HTMLElement | null
+    const detailRoot = doc.querySelector([
+      '[data-testid="job-details-jobs-unified-top-card__primary-description"]',
+      '[class*="job-details-jobs-unified-top-card__primary-description"]',
+      '.jobs-unified-top-card',
+      '.job-details-jobs-unified-top-card__container--two-pane',
+      '.scaffold-layout__detail',
+      '.jobs-search__job-details',
+      '.jobs-details',
+    ].join(', ')) as HTMLElement | null
     if (detailRoot) {
-      const titleEl = detailRoot.querySelector('h1, h2, [data-test-job-title], [data-job-title]') as HTMLElement | null
-      const companyLink = doc.querySelector('a[data-view-name="job-details-about-company-name-link"]') as HTMLElement | null
+      const titleEl = detailRoot.querySelector('h1, h2, [data-test-job-title], [data-job-title], [class*="job-title"]') as HTMLElement | null
+      const companyLink = detailRoot.querySelector('a[data-view-name="job-details-about-company-name-link"], a[href*="/company/"]') as HTMLElement | null
+        || doc.querySelector('a[data-view-name="job-details-about-company-name-link"]') as HTMLElement | null
       const rawT = text(titleEl)
-      const t = dedupeTitle(rawT) // Fix LinkedIn's duplicate title rendering
+      const t = dedupeTitle(rawT)
       const c = text(companyLink)
       if (t) result.jobTitle = t
       if (c) result.companyName = c
@@ -733,9 +755,14 @@ export function extractJobMeta(doc: Document): { jobTitle?: string; companyName?
     if (!result.jobTitle) {
       const og = doc.querySelector('meta[property="og:title"]')?.getAttribute('content') || ''
       const cleaned = og.replace(/\s*\|\s*LinkedIn.*/i, '').trim()
-      if (cleaned && /\b(job|engineer|manager|lead|director|designer|developer)\b/i.test(cleaned)) {
-        result.jobTitle = dedupeTitle(cleaned) // Apply deduplication to fallback too
+      if (cleaned && /\b(job|engineer|manager|lead|director|designer|developer|analyst)\b/i.test(cleaned)) {
+        result.jobTitle = dedupeTitle(cleaned)
       }
+    }
+    if (!result.jobTitle || !result.companyName) {
+      const fromTitle = metaFromDocumentTitle(doc)
+      if (fromTitle.jobTitle && !result.jobTitle) result.jobTitle = dedupeTitle(fromTitle.jobTitle)
+      if (fromTitle.companyName && !result.companyName) result.companyName = fromTitle.companyName
     }
   } catch {}
   return result
@@ -750,6 +777,27 @@ export function isJobMetaValid(meta: { jobTitle?: string; companyName?: string }
 
 // --- Job ID resolution and ID-based extraction ---
 
+function jobIdFromSelectedCard(doc: Document): string | undefined {
+  try {
+    const selected = doc.querySelector([
+      '[data-selected="true"]',
+      'li[aria-current="true"]',
+      '.jobs-search-results__list-item--active',
+      '.jobs-search-results__list-item--selected',
+    ].join(', ')) as HTMLElement | null
+    if (!selected) return undefined
+    const attrId = selected.getAttribute('data-occludable-job-id')
+      || selected.getAttribute('data-job-id')
+      || selected.querySelector('[data-occludable-job-id], [data-job-id]')?.getAttribute('data-occludable-job-id')
+      || selected.querySelector('[data-job-id]')?.getAttribute('data-job-id')
+    if (attrId && /^\d+$/.test(attrId)) return attrId
+    const href = (selected.querySelector('a[href*="/jobs/view/"]') as HTMLAnchorElement | null)?.getAttribute('href') || ''
+    const match = href.match(/\/jobs\/view\/(\d+)/)
+    if (match && match[1]) return match[1]
+  } catch {}
+  return undefined
+}
+
 /** Extract currentJobId from URL (search results or job view) */
 export function getCurrentJobIdFromUrl(doc: Document = document): { id?: string; source?: 'query' | 'path' } {
   try {
@@ -761,9 +809,9 @@ export function getCurrentJobIdFromUrl(doc: Document = document): { id?: string;
     logger.log('Pathname:', url.pathname)
     logger.log('Search params:', url.search)
     
-    // 1) Search results: ?currentJobId=123
-    const queryId = url.searchParams.get('currentJobId')
-    if (queryId) {
+    // 1) Search results: ?currentJobId=123 or ?jobId=123
+    const queryId = url.searchParams.get('currentJobId') || url.searchParams.get('jobId')
+    if (queryId && /^\d+$/.test(queryId)) {
       logger.log('✅ Found job ID in query params:', queryId)
       logger.groupEnd()
       return { id: queryId, source: 'query' }
@@ -775,6 +823,13 @@ export function getCurrentJobIdFromUrl(doc: Document = document): { id?: string;
       logger.log('✅ Found job ID in path:', pathMatch[1])
       logger.groupEnd()
       return { id: pathMatch[1], source: 'path' }
+    }
+
+    const fromCard = jobIdFromSelectedCard(doc)
+    if (fromCard) {
+      logger.log('✅ Found job ID on selected card:', fromCard)
+      logger.groupEnd()
+      return { id: fromCard, source: 'query' }
     }
     
     logger.log('❌ No job ID found in URL')
@@ -912,7 +967,9 @@ export function extractJobMetaById(doc: Document, jobId: string): { jobTitle?: s
       '.jobs-unified-top-card',
       '.job-details-jobs-unified-top-card__container--two-pane',
       '.job-details-jobs-unified-top-card__title-container',
-      '.job-view-layout.jobs-details'
+      '.job-view-layout.jobs-details',
+      '.scaffold-layout__detail',
+      '.jobs-search__job-details'
     ]
     let detailRoot: HTMLElement | null = null
     for (const sel of detailRootCandidates) {
@@ -961,7 +1018,8 @@ export function extractJobMetaById(doc: Document, jobId: string): { jobTitle?: s
         const companySelectors = [
           '.job-details-jobs-unified-top-card__company-name a',
           'a[data-view-name="job-details-about-company-name-link"]',
-          '.artdeco-entity-lockup__title a'
+          '.artdeco-entity-lockup__title a',
+          'a[href*="/company/"]',
         ]
         let companyEl: HTMLElement | null = null
         for (const cs of companySelectors) {
@@ -1017,6 +1075,12 @@ export function extractJobMetaById(doc: Document, jobId: string): { jobTitle?: s
     console.log('❌ Overall extraction error:', error)
   }
   
+  if (!result.jobTitle || !result.companyName) {
+    const fromTitle = metaFromDocumentTitle(doc)
+    if (fromTitle.jobTitle && !result.jobTitle) result.jobTitle = fromTitle.jobTitle
+    if (fromTitle.companyName && !result.companyName) result.companyName = fromTitle.companyName
+  }
+
   console.log('🎯 Final extraction result:', result)
   console.groupEnd()
   return result

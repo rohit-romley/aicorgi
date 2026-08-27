@@ -12,6 +12,7 @@ describe('job-keys', () => {
     expect(extractLinkedInJobId('123')).toBe('123')
     expect(extractLinkedInJobId('https://www.linkedin.com/jobs/view/123')).toBe('123')
     expect(extractLinkedInJobId('https://www.linkedin.com/jobs/search/?currentJobId=123')).toBe('123')
+    expect(extractLinkedInJobId('https://www.linkedin.com/jobs/search-results/?jobId=123')).toBe('123')
   })
 
   it('normalizes storage and public keys', () => {

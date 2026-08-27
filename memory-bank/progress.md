@@ -10,3 +10,4 @@
 - Branding: sitting cartoon corgi icons on toolbar, popup, and Jobs.
 - Coach host remains `aicorgi-jobs-dog-host`; stale hosts are replaced on mount.
 - `HACKATHON.md` maps every judging criterion to the implementing files.
+- Coach bubble on Jobs: resolve job id from `jobId` / selected card, drop leftover `*-jobs-dog-host`, recover shadow scope before `dogSay`.

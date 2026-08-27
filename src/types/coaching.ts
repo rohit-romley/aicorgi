@@ -107,7 +107,7 @@ function extractJobIdFromUrlString(jobUrl: string): string | null {
   try {
     const origin = (typeof window !== 'undefined' && (window as any).location?.origin) || 'https://www.linkedin.com'
     const u = new URL(jobUrl, origin)
-    const q = u.searchParams.get('currentJobId')
+    const q = u.searchParams.get('currentJobId') || u.searchParams.get('jobId')
     if (q && /^\d+$/.test(q)) return q
     const m = u.pathname.match(/\/jobs\/view\/(\d+)/)
     if (m && m[1]) return m[1]
