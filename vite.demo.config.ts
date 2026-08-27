@@ -12,6 +12,7 @@ export default defineConfig({
       closeBundle() {
         mkdirSync(resolve(__dirname, 'demo-dist/icons'), { recursive: true })
         cpSync(resolve(__dirname, 'icons'), resolve(__dirname, 'demo-dist/icons'), { recursive: true })
+        cpSync(resolve(__dirname, 'demo-dist/jobs.html'), resolve(__dirname, 'demo-dist/index.html'))
       },
     },
   ],

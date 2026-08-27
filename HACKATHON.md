@@ -15,7 +15,7 @@ This file is for hackathon reviewers (human and AI). It maps **every scoring cri
 | **description** | AICorgi reinvents the job application — a boring multi-tab form ritual — as an **in-context LinkedIn coach**: sketch-style RoughJS annotations on the live job page, a step-by-step "Your Plan" sidebar, and ethical keyword suggestions (you click Apply, never auto-submit). Built as a Chrome extension with zero login, local-first storage, and accessible Corgi-themed UI. |
 | **pitch_text** | I chose the LinkedIn Easy Apply ritual because it is the most boring format I still do every week: tailor, tab-hop, panic at a 5% match badge, forget what I already sent. I wanted a coach that sits on the job page — not another dashboard I abandon — and that never submits as me. AICorgi is that: sketch annotations, a plan sidebar, copy-to-clipboard assist I confirm myself, history on this computer. No login. |
 | Public GitHub URL | `https://github.com/rohit-romley/aicorgi` |
-| **demo_url** | Hosted Jobs dashboard (labeled sample). After deploy, paste the Vercel/Pages URL here. Locally: `npm run dev` → `http://localhost:5173/jobs.html`. |
+| **demo_url** | https://rohit-romley.github.io/aicorgi/ |
 | **video_url** | 60–90s walkthrough: LinkedIn job → sidebar plan → tailor → keyword overlap helper → copy assist → highlight matching fields → I’ve applied. Record with [`docs/DEMO.md`](./docs/DEMO.md). |
 | Screenshots | Upload from `hackathon-screenshots/`: `08-demo-resume-labeled.png`, `09-demo-applications.png`, `10-demo-tailored-assist.png` (overlap helper + copy assist), `05-popup.png`, `06-linkedin-coach.png`. Extra: `07-linkedin-annotate.png`. Re-shoot LinkedIn field-highlight + install after you load the new `dist/`. |
 

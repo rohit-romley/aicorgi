@@ -13,7 +13,8 @@ Without Chrome APIs the page installs an in-memory store and seeds a **labeled s
 npm run build:demo
 ```
 
-`vercel.json` points at `demo-dist`. After deploy, paste the URL into Hackathon Hub `demo_url` and at the top of the README.
+Hosted: https://rohit-romley.github.io/aicorgi/  
+`vercel.json` also points at `demo-dist` if you prefer Vercel.
 
 ## 60–90 second video script (`video_url`)
 

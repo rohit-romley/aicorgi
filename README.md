@@ -2,7 +2,7 @@
 
 AICorgi reinvents the job application — a boring multi-tab form ritual — as an **in-context LinkedIn coach**: sketch-style RoughJS annotations on the live job page, a step-by-step “Your Plan” sidebar, and ethical keyword suggestions (you click Apply, never auto-submit). Built as a Chrome extension with zero login, local-first storage, and an accessible Corgi-themed UI.
 
-**Demo (Jobs dashboard):** open `jobs.html?demo=1` after `npm run dev`, or the hosted demo URL in [`HACKATHON.md`](./HACKATHON.md).  
+**Demo (Jobs dashboard):** https://rohit-romley.github.io/aicorgi/  
 **Judging brief:** [`HACKATHON.md`](./HACKATHON.md)  
 **Core innovation:** [`docs/ROUGHJS_ANNOTATIONS.md`](./docs/ROUGHJS_ANNOTATIONS.md)
 
