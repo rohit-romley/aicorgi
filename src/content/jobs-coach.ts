@@ -20,6 +20,7 @@ import { hashText } from '@/lib/utils'
 import { COMPANY_DOG_HOST_ID, shouldRecheckCoach } from '@/lib/dog-hosts'
 import { registerCoachResume } from './coach-bridge'
 import { matchScoreTone } from '@/lib/ember-tone'
+import { annotateElement, clearPageAnnotations } from './linkedin-annotate'
 
 function escapeCoachHtml(value: unknown): string {
   return sanitizeHtml(String(value ?? ''))
@@ -113,8 +114,16 @@ function highlightS4Targets(): void {
     }
     const filtersUl = document.querySelector('ul.list-style-none.mt4.mb2[aria-live="polite"]') as HTMLElement | null
 
-    if (peopleCard) { peopleCard.classList.add('aicorgi-apply-glow'); s4PeopleNode = peopleCard }
-    if (filtersUl) { filtersUl.classList.add('aicorgi-apply-glow'); s4FiltersNode = filtersUl }
+    if (peopleCard) {
+      peopleCard.classList.add('aicorgi-apply-glow')
+      s4PeopleNode = peopleCard
+      annotateElement(peopleCard, { group: 'people', type: 'box', color: '#dd8448', scrollIntoView: true })
+    }
+    if (filtersUl) {
+      filtersUl.classList.add('aicorgi-apply-glow')
+      s4FiltersNode = filtersUl
+      annotateElement(filtersUl, { group: 'filters', type: 'bracket', color: '#dd8448' })
+    }
 
     if (s4PeopleNode && s4FiltersNode) return
 
@@ -139,11 +148,19 @@ function highlightS4Targets(): void {
           card = (document.querySelector('.artdeco-card.org-people-profile-card__card-spacing.org-people__card-margin-bottom') as HTMLElement | null)
             || (document.querySelector('.org-people-profile-card__card-spacing') as HTMLElement | null)
         }
-        if (card) { card.classList.add('aicorgi-apply-glow'); s4PeopleNode = card }
+        if (card) {
+          card.classList.add('aicorgi-apply-glow')
+          s4PeopleNode = card
+          annotateElement(card, { group: 'people', type: 'box', color: '#dd8448' })
+        }
       }
       if (!s4FiltersNode) {
         const ul = document.querySelector('ul.list-style-none.mt4.mb2[aria-live="polite"]') as HTMLElement | null
-        if (ul) { ul.classList.add('aicorgi-apply-glow'); s4FiltersNode = ul }
+        if (ul) {
+          ul.classList.add('aicorgi-apply-glow')
+          s4FiltersNode = ul
+          annotateElement(ul, { group: 'filters', type: 'bracket', color: '#dd8448' })
+        }
       }
       if (s4PeopleNode && s4FiltersNode) { try { s4Observer?.disconnect() } catch {}; s4Observer = null }
     })
@@ -157,6 +174,8 @@ function clearS4Targets(): void {
     if (s4PeopleNode) { s4PeopleNode.classList.remove('aicorgi-apply-glow'); s4PeopleNode = null }
     if (s4FiltersNode) { s4FiltersNode.classList.remove('aicorgi-apply-glow'); s4FiltersNode = null }
     if (s4Observer) { try { s4Observer.disconnect() } catch {}; s4Observer = null }
+    clearPageAnnotations('people')
+    clearPageAnnotations('filters')
   } catch {}
 }
 
@@ -376,8 +395,14 @@ function findApplyButtons(): HTMLButtonElement[] {
 function addGlowToApplyButtons(): boolean {
   const buttons = findApplyButtons()
   if (buttons.length === 0) return false
-  buttons.forEach(b => {
+  buttons.forEach((b, index) => {
     b.classList.add('aicorgi-apply-glow')
+    annotateElement(b, {
+      group: 'apply',
+      type: 'box',
+      color: '#dd8448',
+      scrollIntoView: index === 0,
+    })
     // Attach interaction handlers once
     if (!applyGlowHandlers.has(b)) {
       const enter = () => { try { (b.style as any).animationPlayState = 'paused' } catch {} }
@@ -425,6 +450,7 @@ function removeGlowFromApplyButtons(): void {
         applyGlowHandlers.delete(g)
       }
     })
+    clearPageAnnotations('apply')
   } catch {}
 }
 

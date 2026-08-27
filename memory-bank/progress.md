@@ -1,10 +1,12 @@
 # Progress
 
 - v1 built and loaded in ego-browser (`icbpeccmnagapfaohgenbjgnbnidofbc`).
-- Verified in browser: resume save, Corgi mount, consent → tailor, Analyze, Save & continue, I’ve applied, Applications list, Tailored viewer.
-- Analyze 401 fixed: `aicorgi-analyze` edge function + local keyword fallback.
-- Live job tracked: Senior Project Manager at Envest Corp. (`li_job:4457164633`), tailored status ready. A leftover seeded “Test Engineer / AICorgi Verify Co” row may still appear.
+- Caramel ember visual system shipped: glass chips, ember cards, coffee tabs, gradient buttons, fade dividers, coach bubble retint, apply-glow aligned to `#dd8448`.
+- Rough-notation guide marks on LinkedIn coach highlights (Apply + People).
+- Verified in ego-browser: Jobs resume/applications/tailored, popup, LinkedIn coach on Envest (`li_job:4457164633`). Screenshots in `hackathon-screenshots/`.
+- Tests: 17/17 passing, including `matchScoreTone`. Production build succeeds.
+- Analyze 401 fixed earlier: `aicorgi-analyze` + local keyword fallback.
+- Live job tracked: Senior Project Manager at Envest Corp. A leftover “Test Engineer / AICorgi Verify Co” row may still appear.
 - Branding: sitting cartoon corgi icons on toolbar, popup, and Jobs.
-- Fixed missing coach plan: replace leftover dog hosts after extension reload; retry consent if job meta is late; clicking the Corgi resumes the plan.
-- First GitHub push: https://github.com/rohit-romley/aicorgi (now public).
-- Logs, CSS classes, debug flags, and docs use AICorgi naming only.
+- Coach host remains `aicorgi-jobs-dog-host`; stale hosts are replaced on mount.
+- `HACKATHON.md` maps every judging criterion to the implementing files.

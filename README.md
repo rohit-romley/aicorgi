@@ -18,3 +18,7 @@ Chrome extension: a Corgi that coaches you through LinkedIn Jobs. Paste a resume
 - Download / restore a JSON backup
 
 Form-fill and auto-submit are not in this version.
+
+## Hackathon judging
+
+How each scoring criterion is met, with pointers to the code: [`HACKATHON.md`](./HACKATHON.md). Submission screenshots: `hackathon-screenshots/`.

@@ -1,13 +1,13 @@
 # Active context
 
-v1 is loaded from `dist/` in ego-browser (`icbpeccmnagapfaohgenbjgnbnidofbc`). Analyze calls `aicorgi-analyze` on Rohit’s Supabase project, and falls back to a local keyword tailor if the network call fails.
+Visual pass B (medium caramel ember) is in `dist/` and verified in ego-browser task space 7 (`aicorgi ember visual pass`). Jobs, popup, and the LinkedIn coach now share coffee glass chips, ember card chrome, and mocha/caramel CTAs. The dark CodePen electric border was not copied; the technique was retinted to cream + `#dd8448`.
 
-Coach bubble missing after extension reload: a leftover dog host stayed in the page, new content script skipped mount, Corgi visible but plan could not attach. Hosts are `aicorgi-*-dog-host` and stale hosts are replaced on mount.
+Hackathon screenshots live in `hackathon-screenshots/` (resume, applications, tailored list, tailored viewer, popup, LinkedIn coach). Use the five strongest for submission: resume, applications, tailored viewer, popup, LinkedIn coach.
 
-Verified end to end on a live LinkedIn job: consent → tailor → Analyze (score + tailored resume) → Save & continue → I’ve applied → Applications + Tailored.
+v1 remains loaded from `dist/` (`icbpeccmnagapfaohgenbjgnbnidofbc`). Analyze still uses `aicorgi-analyze` then local keyword fallback. Envest Corp. Senior Project Manager is the live tailored row (keyword score currently 5%).
 
-GitHub repo created and first-pushed: https://github.com/rohit-romley/aicorgi (public, `origin` → `main`). `.env` stayed local; `.env.example` is in the repo.
+LinkedIn highlights use `rough-notation` (`src/content/linkedin-annotate.ts`): sketch boxes on Apply, People, and People filters, plus the existing ember glow. Reload the unpacked extension so `content.js` picks it up.
 
-Logs, CSS classes, debug flags, and docs use AICorgi naming only.
+Hackathon judging defense is in `HACKATHON.md` (criteria → code) and linked from `README.md`. Submission shots: resume, applications, tailored viewer, popup, LinkedIn coach.
 
-Next: add `GEMINI_API_KEY` as a secret on that Supabase project for real Gemini tailoring. Form-fill and auto-submit remain later.
+Next: `GEMINI_API_KEY` on the Supabase project for real Gemini tailoring. Form-fill and auto-submit remain later.
