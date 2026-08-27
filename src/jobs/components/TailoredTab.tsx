@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertCircle, ArrowLeft, Briefcase, Calendar, Download, Eye, FileText, Loader2, Search, Sparkles } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Briefcase, Calendar, Copy, Download, Eye, FileText, Loader2, Search, Sparkles } from 'lucide-react'
 import { GlassChip } from '@/components/GlassChip'
+import {
+  buildCoverLetterSnippet,
+  extractKeywordSuggestions,
+  extractResumeBullets,
+  extractSummarySnippet,
+} from '@/lib/assist-snippets'
 import { matchScoreTone } from '@/lib/ember-tone'
+import { matchScoreExplanation, matchScoreLabel } from '@/lib/match-score-copy'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -233,6 +240,30 @@ export function TailoredTab({
       ? Number(rawScore)
       : Number.NaN
   const hasScore = Number.isFinite(matchScore)
+  const keywordSuggestions = extractKeywordSuggestions(content).length > 0
+    ? extractKeywordSuggestions(content)
+    : gaps.map(String)
+  const bullets = extractResumeBullets(content)
+  const summary = extractSummarySnippet(content)
+  const coverNote = buildCoverLetterSnippet({
+    title: selectedJob.title,
+    company: selectedJob.company,
+    summary,
+    keywords: keywordSuggestions,
+  })
+
+  const copyValue = async (text: string, ok: string) => {
+    if (!text.trim()) {
+      toast.error('Nothing to copy yet')
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(text)
+      toast.success(ok)
+    } catch {
+      toast.error('Could not copy — select the text and copy manually')
+    }
+  }
 
   return (
     <Card>
@@ -252,8 +283,11 @@ export function TailoredTab({
               <div className="flex flex-wrap gap-2 mt-2">
                 <GlassChip tone="leaf">Tailored</GlassChip>
                 {hasScore ? (
-                  <GlassChip tone={matchScoreTone(matchScore)}>
-                    {Math.round(matchScore)}% match
+                  <GlassChip
+                    tone={matchScoreTone(matchScore)}
+                    title={matchScoreExplanation(matchScore)}
+                  >
+                    {matchScoreLabel(matchScore)}
                   </GlassChip>
                 ) : null}
                 {isStale ? <GlassChip tone="cascara">Stale</GlassChip> : null}
@@ -281,21 +315,62 @@ export function TailoredTab({
             </AlertDescription>
           </Alert>
         ) : null}
+        {hasScore ? (
+          <p className="text-sm text-coffee-text-secondary mb-4 max-w-2xl">
+            {matchScoreExplanation(matchScore)}
+          </p>
+        ) : null}
         <hr className="fade-rule mb-4" />
-        <div className="flex gap-2 mb-4">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={async () => {
-              if (!previewRef.current) return
-              const filename = `Resume_${selectedJob.company || 'Tailored'}_${selectedJob.title || ''}.pdf`.replace(/\s+/g, '_')
-              await saveResumePdfFromElement(previewRef.current, filename)
-              toast.success('Use the print dialog to save as PDF')
-            }}
-          >
-            <Download className="w-4 h-4 mr-1" />
-            Save PDF
-          </Button>
+        <div className="ember-card p-4 mb-4">
+          <p className="text-sm font-medium text-coffee-text-primary mb-1">Assisted apply (ethical)</p>
+          <p className="text-xs text-coffee-text-tertiary mb-3">
+            Copy a snippet, then paste it yourself. AICorgi never fills or submits LinkedIn for you.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => void copyValue(content, 'Tailored resume copied')}>
+              <Copy className="w-4 h-4 mr-1" />
+              Copy tailored resume
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void copyValue(bullets[0] || '', 'First bullet copied')}
+              disabled={bullets.length === 0}
+            >
+              <Copy className="w-4 h-4 mr-1" />
+              Copy tailored bullet
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void copyValue(coverNote, 'Draft note copied — edit before you send')}
+            >
+              <Copy className="w-4 h-4 mr-1" />
+              Copy cover note
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void copyValue(keywordSuggestions.join('\n'), 'Keywords copied')}
+              disabled={keywordSuggestions.length === 0}
+            >
+              <Copy className="w-4 h-4 mr-1" />
+              Copy keywords to add
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                if (!previewRef.current) return
+                const filename = `Resume_${selectedJob.company || 'Tailored'}_${selectedJob.title || ''}.pdf`.replace(/\s+/g, '_')
+                await saveResumePdfFromElement(previewRef.current, filename)
+                toast.success('Use the print dialog to save as PDF')
+              }}
+            >
+              <Download className="w-4 h-4 mr-1" />
+              Save PDF
+            </Button>
+          </div>
         </div>
         {viewMode === 'preview' && previewHtml ? (
           <div

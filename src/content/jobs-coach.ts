@@ -21,6 +21,14 @@ import { COMPANY_DOG_HOST_ID, shouldRecheckCoach } from '@/lib/dog-hosts'
 import { registerCoachResume } from './coach-bridge'
 import { matchScoreTone } from '@/lib/ember-tone'
 import { annotateElement, clearPageAnnotations } from './linkedin-annotate'
+import { highlightMatchingApplyFields, clearApplyFieldHighlights } from './apply-field-assist'
+import { matchScoreExplanation, matchScoreLabel } from '@/lib/match-score-copy'
+import {
+  buildCoverLetterSnippet,
+  extractKeywordSuggestions,
+  extractResumeBullets,
+} from '@/lib/assist-snippets'
+import { buildApplyCaptureChecklist } from '@/lib/apply-capture'
 
 function escapeCoachHtml(value: unknown): string {
   return sanitizeHtml(String(value ?? ''))
@@ -35,11 +43,12 @@ function renderCoachAnalysisHtml(input: {
 }): string {
   const tone = matchScoreTone(input.score)
   let html = '<div class="coach-analysis">'
-  html += `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>AI Match Score:</strong><span class="coach-score-chip coach-score-chip--${tone}">${input.score}%</span>`
+  html += `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>Keyword overlap:</strong><span class="coach-score-chip coach-score-chip--${tone}" title="${escapeCoachHtml(matchScoreExplanation(input.score))}">${escapeCoachHtml(matchScoreLabel(input.score))}</span>`
   if (input.fromCache) {
     html += '<span class="coach-cache-note">(cached)</span>'
   }
   html += '</div>'
+  html += `<p class="coach-score-help">${escapeCoachHtml(matchScoreExplanation(input.score))}</p>`
   if (input.showReady !== false) {
     html += '<div class="coach-ready-note"><span>✅ <strong>Tailored resume ready!</strong> Click Preview to view.</span></div>'
   }
@@ -451,6 +460,7 @@ function removeGlowFromApplyButtons(): void {
       }
     })
     clearPageAnnotations('apply')
+    clearApplyFieldHighlights()
   } catch {}
 }
 
@@ -503,6 +513,41 @@ function copyText(text: string): void {
     document.execCommand('copy')
     document.body.removeChild(ta)
   } catch {}
+}
+
+function assistKeywordsFromRecord(rec: JobCoachRecord): string[] {
+  const fromGaps = Array.isArray(rec.analysis?.gaps) ? rec.analysis.gaps : []
+  const fromMarkdown = extractKeywordSuggestions(rec.fixedResume?.markdown || rec.fixedResume?.text || '')
+  const merged = [...fromGaps, ...fromMarkdown].map((word) => String(word || '').trim()).filter((word) => word.length >= 4)
+  return [...new Set(merged)]
+}
+
+function ethicalAssistActions(rec: JobCoachRecord): Array<{ id: string; label: string; onClick: () => void }> {
+  const keywords = assistKeywordsFromRecord(rec)
+  const bullets = extractResumeBullets(rec.fixedResume?.markdown || rec.fixedResume?.text || '')
+  return [
+    {
+      id: 'copy-bullet',
+      label: 'Copy tailored bullet',
+      onClick: () => copyText(bullets[0] || keywords.join(', ')),
+    },
+    {
+      id: 'copy-cover',
+      label: 'Copy draft note',
+      onClick: () => copyText(buildCoverLetterSnippet({
+        title: rec.jobTitle,
+        company: rec.companyName,
+        keywords,
+      })),
+    },
+    {
+      id: 'highlight-fields',
+      label: 'Highlight matching fields',
+      onClick: () => {
+        highlightMatchingApplyFields(document, keywords)
+      },
+    },
+  ]
 }
 
 function keyFromUrl(url: string): string {
@@ -737,7 +782,7 @@ function say(
                     : s === 'S8_FOLLOWUPS'
                       ? 'Set polite follow-up nudges'
                       : s === 'S1_APPLY'
-                        ? 'Apply for the role'
+                        ? 'Apply on LinkedIn (you click)'
                         : 'Get permission to proceed'
         ),
         status: statusCalc,
@@ -990,6 +1035,26 @@ function say(
                         fromCache,
                         showReady: Boolean(fixedResume && (fixedResume.markdown || fixedResume.text)),
                       })
+                      const assistBar = document.createElement('div')
+                      assistBar.className = 'aicorgi-assist-toolbar'
+                      assistBar.style.display = 'flex'
+                      assistBar.style.flexWrap = 'wrap'
+                      assistBar.style.gap = '6px'
+                      assistBar.style.marginTop = '8px'
+                      const copyKw = document.createElement('button')
+                      copyKw.type = 'button'
+                      copyKw.textContent = 'Copy keywords'
+                      copyKw.addEventListener('click', () => copyText((gaps || []).join('\n')))
+                      const copyBullet = document.createElement('button')
+                      copyBullet.type = 'button'
+                      copyBullet.textContent = 'Copy tailored bullet'
+                      copyBullet.addEventListener('click', () => {
+                        const bullets = extractResumeBullets(fixedResume?.markdown || fixedResume?.text || '')
+                        copyText(bullets[0] || '')
+                      })
+                      assistBar.appendChild(copyKw)
+                      assistBar.appendChild(copyBullet)
+                      results.appendChild(assistBar)
                       
                       // Enable PDF button if fixedResume exists
                       if (fixedResume && (fixedResume.markdown || fixedResume.text)) {
@@ -1828,7 +1893,31 @@ async function stepConsent(forceRender?: boolean): Promise<void> {
 
 async function stepApply(): Promise<void> {
   const rec = (await loadRecord()) || createNewRecord()
-  say('S1_APPLY', "Submit your application with all details. When finished, come back here and I'll handle outreach next.", async () => {
+  const liveMeta = extractJobMeta(document)
+  if (liveMeta.jobTitle) rec.jobTitle = liveMeta.jobTitle
+  if (liveMeta.companyName) rec.companyName = liveMeta.companyName
+  rec.jobUrl = getCurrentJobUrl()
+  await saveRecord(rec)
+
+  const checklist = buildApplyCaptureChecklist({
+    title: rec.jobTitle,
+    company: rec.companyName,
+    jobUrl: rec.jobUrl,
+    capturedAt: getNow(),
+  })
+  const capturedLine = checklist
+    .filter((row) => row.captured)
+    .map((row) => `${row.label}: ${row.value}`)
+    .join(' · ')
+  const body = capturedLine
+    ? `You click LinkedIn Apply. I'll track ${capturedLine}. Confirm only after you submit.`
+    : 'You click LinkedIn Apply. Confirm only after you submit — I will capture title and company from this page if they appear.'
+
+  say('S1_APPLY', body, async () => {
+    const confirmMeta = extractJobMeta(document)
+    if (confirmMeta.jobTitle) rec.jobTitle = confirmMeta.jobTitle
+    if (confirmMeta.companyName) rec.companyName = confirmMeta.companyName
+    rec.jobUrl = getCurrentJobUrl()
     rec.applied = true
     rec.appliedAt = getNow()
     rec.lastCompletedStep = 'S1_APPLY'
@@ -1844,8 +1933,12 @@ async function stepApply(): Promise<void> {
       try { await flushDogEvents() } catch {}
     } catch {}
     stepStrategy()
-  }, async () => { abandon(rec, 'S1_APPLY'); await saveRecord(rec); disableApplyGlow() }, undefined, "I've applied")
+  }, async () => { abandon(rec, 'S1_APPLY'); await saveRecord(rec); disableApplyGlow() }, undefined, "I've applied", ethicalAssistActions(rec))
   enableApplyGlow()
+  const keywords = assistKeywordsFromRecord(rec)
+  if (keywords.length > 0) {
+    highlightMatchingApplyFields(document, keywords)
+  }
 }
 
 async function stepTailor(): Promise<void> {

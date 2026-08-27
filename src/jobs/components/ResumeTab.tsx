@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useToast } from '@/components/ui/toast'
 import { getResumeText, saveResumeText } from '@/lib/job-store'
+import { LABELED_SAMPLE_RESUME } from '@/lib/labeled-sample-resume'
 import { sanitizeMultilineText } from '@/lib/sanitization'
 
 export function ResumeTab(): JSX.Element {
@@ -80,7 +81,7 @@ export function ResumeTab(): JSX.Element {
             <div>
               <CardTitle className="text-lg">Master Resume</CardTitle>
               <p className="text-sm text-coffee-text-secondary">
-                Paste your resume in plain text. Corgi uses this to tailor for each job.
+                Paste your resume in plain text. Corgi uses this to tailor for each job. Optional labeled sample is marked SAMPLE — not a real applicant.
               </p>
             </div>
           </div>
@@ -111,6 +112,14 @@ export function ResumeTab(): JSX.Element {
             <GlassChip tone="neutral">{wordCount.toLocaleString()} words</GlassChip>
             <GlassChip tone="neutral">{charCount.toLocaleString()} characters</GlassChip>
           </div>
+          <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            onClick={() => setRawText(LABELED_SAMPLE_RESUME)}
+            disabled={saving}
+          >
+            Load labeled sample
+          </Button>
           <Button onClick={saveRawText} disabled={!rawTextDirty || saving} className="min-w-[120px]">
             {saving ? (
               <>
@@ -129,6 +138,7 @@ export function ResumeTab(): JSX.Element {
               </>
             )}
           </Button>
+          </div>
         </div>
       </CardContent>
     </Card>

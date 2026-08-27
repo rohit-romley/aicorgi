@@ -6,6 +6,7 @@ type GlassChipProps = {
   tone?: EmberTone
   children: ReactNode
   className?: string
+  title?: string
 }
 
 const TONE_CLASS: Record<EmberTone, string> = {
@@ -16,9 +17,9 @@ const TONE_CLASS: Record<EmberTone, string> = {
   neutral: 'glass-chip--neutral',
 }
 
-export function GlassChip({ tone = 'caramel', children, className }: GlassChipProps): JSX.Element {
+export function GlassChip({ tone = 'caramel', children, className, title }: GlassChipProps): JSX.Element {
   return (
-    <span className={cn('glass-chip', TONE_CLASS[tone], className)}>
+    <span className={cn('glass-chip', TONE_CLASS[tone], className)} title={title}>
       {children}
     </span>
   )

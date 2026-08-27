@@ -127,6 +127,21 @@
 .coach-score-chip--leaf{background:hsl(var(--coffee-feedback-success))}
 .coach-score-chip--caramel{background:hsl(var(--coffee-ember))}
 .coach-score-chip--cascara{background:hsl(var(--coffee-brand-cascara))}
+.coach-score-help{
+  margin:0;
+  font-size:.82em;
+  line-height:1.4;
+  color:hsl(var(--coffee-text-tertiary));
+}
+.aicorgi-assist-toolbar button{
+  border:1px solid hsl(var(--coffee-ember) / .28);
+  background:hsl(var(--coffee-surface-secondary));
+  color:hsl(var(--coffee-text-secondary));
+  border-radius:999px;
+  padding:.25em .7em;
+  font-size:.82em;
+  cursor:pointer;
+}
 .coach-ready-note{
   display:flex;
   align-items:center;
