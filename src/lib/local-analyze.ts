@@ -1,14 +1,9 @@
 /**
  * Offline resume/JD match used when the analyze edge function is unreachable
  * or rejects the request. Same response shape as aicorgi-analyze.
+ * JD terms are ranked with a tiny TF-IDF so generic posting filler drops out.
  */
-const STOP = new Set([
-  'about', 'after', 'also', 'been', 'being', 'could', 'from', 'have', 'into', 'just',
-  'like', 'make', 'more', 'most', 'other', 'over', 'some', 'such', 'than', 'that',
-  'their', 'them', 'then', 'there', 'these', 'they', 'this', 'through', 'very',
-  'what', 'when', 'where', 'which', 'while', 'will', 'with', 'would', 'your',
-  'and', 'the', 'for', 'are', 'but', 'not', 'you', 'all', 'any', 'can', 'our',
-])
+import { tfidfTerms } from '@/lib/tfidf'
 
 export type LocalAnalyzeResult = {
   score: number
@@ -25,17 +20,8 @@ export type LocalAnalyzeResult = {
   }
 }
 
-function keywords(text: string): string[] {
-  const words = String(text || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9+#.\s-]/g, ' ')
-    .split(/\s+/)
-    .filter((word) => word.length >= 4 && !STOP.has(word))
-  return [...new Set(words)].slice(0, 40)
-}
-
 export function localAnalyze(resume: string, jd: string, style = 'standard'): LocalAnalyzeResult {
-  const jdTerms = keywords(jd)
+  const jdTerms = tfidfTerms(jd, { maxTerms: 40 })
   const resumeLower = resume.toLowerCase()
   const termsCovered = jdTerms.filter((term) => resumeLower.includes(term))
   const gaps = jdTerms.filter((term) => !resumeLower.includes(term)).slice(0, 8)

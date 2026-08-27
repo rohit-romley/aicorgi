@@ -6,6 +6,7 @@ export interface RateLimitConfig {
   globalMaxPerMinute: number
   dailyMaxAnalyses: number
   timeoutMs: number
+  storageKey?: string
 }
 
 export const DEFAULT_RATE_LIMIT_CONFIG: RateLimitConfig = {
@@ -25,15 +26,16 @@ interface DailyUsage {
   count: number
 }
 
-class GeminiRateLimiter {
+export class GeminiRateLimiter {
   private config: RateLimitConfig
   private requestHistory: RequestEntry[] = []
   private tabLastRequest: Map<number, number> = new Map()
   private dailyUsage: DailyUsage | null = null
-  private storageKey = 'gemini_rate_limit_daily_v1'
+  private storageKey: string
 
   constructor(config: RateLimitConfig = DEFAULT_RATE_LIMIT_CONFIG) {
     this.config = config
+    this.storageKey = config.storageKey || 'gemini_rate_limit_daily_v1'
     this.loadDailyUsage()
   }
 
@@ -144,9 +146,15 @@ interface CacheEntry {
   hash: string
 }
 
-class AnalysisCache {
+export class AnalysisCache {
   private cache: Map<string, CacheEntry> = new Map()
-  private maxAge = 24 * 60 * 60 * 1000 // 24 hours
+  private maxAge: number
+  private maxEntries: number
+
+  constructor(options: { maxAgeMs?: number; maxEntries?: number } = {}) {
+    this.maxAge = options.maxAgeMs ?? 24 * 60 * 60 * 1000
+    this.maxEntries = options.maxEntries ?? 50
+  }
 
   private simpleHash(str: string): string {
     let hash = 0
@@ -184,10 +192,9 @@ class AnalysisCache {
       hash: key,
     })
 
-    // Cleanup old entries (keep max 50)
-    if (this.cache.size > 50) {
+    if (this.cache.size > this.maxEntries) {
       const sortedEntries = Array.from(this.cache.entries()).sort((a, b) => a[1].timestamp - b[1].timestamp)
-      const toDelete = sortedEntries.slice(0, this.cache.size - 50)
+      const toDelete = sortedEntries.slice(0, this.cache.size - this.maxEntries)
       toDelete.forEach(([key]) => this.cache.delete(key))
     }
   }
