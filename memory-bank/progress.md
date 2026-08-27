@@ -1,13 +1,10 @@
 # Progress
 
-- v1 built and loaded in ego-browser (`icbpeccmnagapfaohgenbjgnbnidofbc`).
-- Caramel ember visual system shipped: glass chips, ember cards, coffee tabs, gradient buttons, fade dividers, coach bubble retint, apply-glow aligned to `#dd8448`.
-- Rough-notation guide marks on LinkedIn coach highlights (Apply + People).
-- Verified in ego-browser: Jobs resume/applications/tailored, popup, LinkedIn coach on Envest (`li_job:4457164633`). Screenshots in `hackathon-screenshots/`.
-- Tests: 17/17 passing, including `matchScoreTone`. Production build succeeds.
-- Analyze 401 fixed earlier: `aicorgi-analyze` + local keyword fallback.
-- Live job tracked: Senior Project Manager at Envest Corp. A leftover “Test Engineer / AICorgi Verify Co” row may still appear.
-- Branding: sitting cartoon corgi icons on toolbar, popup, and Jobs.
-- Coach host remains `aicorgi-jobs-dog-host`; stale hosts are replaced on mount.
-- `HACKATHON.md` maps every judging criterion to the implementing files.
-- Coach bubble on Jobs: resolve job id from `jobId` / selected card, drop leftover `*-jobs-dog-host`, recover shadow scope before `dogSay`.
+- Ethical assist shipped: copy tailored resume / bullet / cover note / keywords on Tailored tab; coach apply step copies + highlights matching Easy Apply fields (read-only).
+- “I’ve applied” recaptures title, company, and URL from the live DOM and lists what was captured.
+- Match chip is “N% keyword overlap” with helper text (`src/lib/match-score-copy.ts`).
+- Offline analyze ranks JD terms with TF-IDF (`src/lib/tfidf.ts`).
+- Tests: 46/46 passing (`npm run test:run`), including coach-bridge, rate-limit/cache, assist snippets, field match, apply capture. `npm run build` and `npm run build:demo` succeed.
+- README / HACKATHON / docs rewritten for the event prompt (in-context Easy Apply coach, not “AI resume bot”).
+- Public demo: `ensureWebChrome` + labeled Jordan Hale sample. Local: `npm run dev` → `/jobs.html`.
+- Still open: hosted `demo_url`, `video_url` recording, Hub field paste, new screenshots, admin re-analyze.
