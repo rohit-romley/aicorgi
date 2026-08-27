@@ -1,15 +1,19 @@
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Briefcase, FileText, Sparkles } from 'lucide-react'
 import { GlassChip } from '@/components/GlassChip'
 import { Logo } from '@/components/Logo'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ToastContainer, ToastProvider } from '@/components/ui/toast'
+import { seedDemoIfNeeded } from '@/lib/demo-seed'
+import { ensureWebChrome, isWebDemo } from '@/lib/ensure-web-chrome'
 import { ApplicationsTab } from './components/ApplicationsTab'
 import { BackupBar } from './components/BackupBar'
 import { ResumeTab } from './components/ResumeTab'
 import { TailoredTab } from './components/TailoredTab'
 import '@/index.css'
+
+ensureWebChrome()
 
 type JobsTab = 'applications' | 'resume' | 'tailored'
 
@@ -46,6 +50,17 @@ function setTabInUrl(tab: JobsTab, clearJobParams = false): void {
 const JobsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<JobsTab>(getTabFromUrl)
   const [selectedJob, setSelectedJob] = useState(getSelectedJobFromUrl)
+  const [demoReady, setDemoReady] = useState(!isWebDemo())
+
+  useEffect(() => {
+    let cancelled = false
+    void seedDemoIfNeeded().then(() => {
+      if (!cancelled) setDemoReady(true)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const handleTabChange = useCallback((value: string) => {
     const tab = value as JobsTab
@@ -72,10 +87,15 @@ const JobsPage: React.FC = () => {
                 <GlassChip tone="neutral">No login</GlassChip>
                 <GlassChip tone="leaf">You click Apply</GlassChip>
               </div>
-              <h1 className="ember-title text-3xl font-bold mb-2">AICorgi Jobs</h1>
+              <h1 className="ember-title text-3xl font-bold mb-2">AICorgi</h1>
               <p className="text-coffee-text-secondary">
-                Paste your resume, then let Corgi coach you on LinkedIn Jobs.
+                In-context coach for the LinkedIn Easy Apply ritual — sketch annotations on the live job page, a step-by-step plan, ethical paste assists. You still click Apply.
               </p>
+              {isWebDemo() ? (
+                <p className="mt-2 text-sm text-coffee-text-tertiary">
+                  Public demo of the local dashboard. Labeled sample data only. The Chrome extension keeps everything on your machine.
+                </p>
+              ) : null}
             </div>
           </div>
           <BackupBar />
@@ -96,29 +116,33 @@ const JobsPage: React.FC = () => {
             </TabsTrigger>
           </TabsList>
           <TabsContent value="resume">
-            <ResumeTab />
+            {demoReady ? <ResumeTab /> : null}
           </TabsContent>
           <TabsContent value="applications">
-            <ApplicationsTab
-              onViewTailored={(job) => {
-                setSelectedJob(job)
-                setActiveTab('tailored')
-                setTabInUrl('tailored')
-              }}
-            />
+            {demoReady ? (
+              <ApplicationsTab
+                onViewTailored={(job) => {
+                  setSelectedJob(job)
+                  setActiveTab('tailored')
+                  setTabInUrl('tailored')
+                }}
+              />
+            ) : null}
           </TabsContent>
           <TabsContent value="tailored">
-            <TailoredTab
-              selectedJob={selectedJob}
-              onClearSelection={() => {
-                setSelectedJob(null)
-                setTabInUrl('tailored', true)
-              }}
-              onSelectJob={(job) => {
-                setSelectedJob(job)
-                setTabInUrl('tailored')
-              }}
-            />
+            {demoReady ? (
+              <TailoredTab
+                selectedJob={selectedJob}
+                onClearSelection={() => {
+                  setSelectedJob(null)
+                  setTabInUrl('tailored', true)
+                }}
+                onSelectJob={(job) => {
+                  setSelectedJob(job)
+                  setTabInUrl('tailored')
+                }}
+              />
+            ) : null}
           </TabsContent>
         </Tabs>
       </div>
@@ -128,10 +152,14 @@ const JobsPage: React.FC = () => {
 
 const root = document.getElementById('jobs-root')
 if (root) {
-  createRoot(root).render(
-    <ToastProvider>
-      <JobsPage />
-      <ToastContainer />
-    </ToastProvider>
-  )
+  try {
+    createRoot(root).render(
+      <ToastProvider>
+        <JobsPage />
+        <ToastContainer />
+      </ToastProvider>
+    )
+  } catch (error) {
+    root.textContent = error instanceof Error ? error.message : 'AICorgi dashboard failed to start'
+  }
 }

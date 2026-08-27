@@ -1,11 +1,12 @@
 {
   "name": "aicorgi",
   "version": "1.0.0",
-  "description": "Corgi coach for LinkedIn Jobs: resume, apply, track",
+  "description": "In-context LinkedIn Easy Apply coach: sketch annotations, ethical assist, local-first Chrome extension",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && vite build --config vite.content.config.ts && cp manifest.json dist/ && cp src/content/content.css dist/ && mkdir -p dist/icons dist/media && cp -r icons/. dist/icons/ && cp src/assets/dog-bark-382732.mp3 dist/media/dog-bark.mp3",
+    "build:demo": "vite build --config vite.demo.config.ts",
     "type-check": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run"

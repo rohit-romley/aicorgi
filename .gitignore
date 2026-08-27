@@ -3,6 +3,7 @@
 .env.development
 .env.production
 dist/
+demo-dist/
 build/
 node_modules/
 coverage/
